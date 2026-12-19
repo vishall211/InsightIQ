@@ -1,0 +1,20 @@
+# Milestone records
+
+This folder is the project progress ledger and the primary home for milestone planning and completion records. Keep one record per milestone and update its status, decisions, evidence, and review outcome as work proceeds. Supporting technical documents may live in `docs/`, but each milestone record must link to the relevant material and summarize its outcome.
+
+## Workflow
+
+1. Record the agreed objective, scope, prerequisites, acceptance criteria, and deliverables before implementation.
+2. During the milestone, add dated progress notes and link relevant code, docs, tests, screenshots, and decisions. Record only work actually performed and verified.
+3. At completion, record verification results, open issues, and the user's review/approval outcome.
+4. Do not mark a milestone approved or start the next milestone until the user has reviewed and approved it.
+5. At completion, update the milestone record and this index, commit the milestone deliverables, and push the commit to the configured Git remote. Record the commit and verified push result in the milestone record.
+6. If no remote exists, report this explicitly and leave the push pending; do not claim that the milestone was pushed.
+
+## Index
+
+| Milestone | Stage | Status | Record |
+|---|---|---|---|
+| 01 | Understand and Plan | Approved; local commit pending push | [01-understand-and-plan.md](01-understand-and-plan.md) |
+
+Update this index whenever milestone status changes. Supporting requirements, architecture, test strategy, and risk documents currently live in `docs/` and are linked from milestone records. The milestone record is authoritative for progress and approval status.
