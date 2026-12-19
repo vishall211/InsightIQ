@@ -1,6 +1,6 @@
 # Milestone 01 — Understand and Plan
 
-**Status:** Approved; local commit pending push  
+**Status:** Approved and pushed (`a062548`)  
 **Scope:** Requirements and architecture planning only. No application implementation has started.
 
 ## Objective
@@ -39,6 +39,7 @@ Turn the InsightIQ brief and user decisions into a testable first-release specif
 - 2026-12-19: Read the supplied product brief and recorded project decisions in the planning documents. The project directory was empty before these planning documents were added.
 - 2026-12-19: The user requested a dedicated `milestones/` folder. On inspection, the folder and initial ledger were already present; their status entries incorrectly said Milestone 1 was approved and Milestone 2 was in progress. Corrected the ledger to reflect the conversation: Milestone 1 is awaiting user review, and Milestone 2 has not started.
 - 2026-12-20: User provided the GitHub repository URL and said to proceed. Treated this as approval of Milestone 1 planning. GitHub push could not be verified because this environment could not resolve `github.com`.
+- 2026-12-20: Found the repository's existing initial commit, rebased the Milestone 1 documentation commit on top of it, and verified push to `origin/main` (`a062548`). Existing README and LICENSE were preserved.
 
 ## Verification status
 
@@ -46,7 +47,7 @@ Planning artifacts are present in the workspace. This is not evidence that the p
 
 ## Review outcome
 
-**Approved by user on 2026-12-20.** Milestone 2 may begin after the Milestone 1 commit is pushed, per project workflow.
+**Approved by user on 2026-12-20 and pushed to `origin/main` as `a062548`.** Milestone 2 may begin after review of this milestone record.
 
 ## Open decisions for later milestone review
 

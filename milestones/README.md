@@ -15,6 +15,6 @@ This folder is the project progress ledger and the primary home for milestone pl
 
 | Milestone | Stage | Status | Record |
 |---|---|---|---|
-| 01 | Understand and Plan | Approved; local commit pending push | [01-understand-and-plan.md](01-understand-and-plan.md) |
+| 01 | Understand and Plan | Approved and pushed (`a062548`) | [01-understand-and-plan.md](01-understand-and-plan.md) |
 
 Update this index whenever milestone status changes. Supporting requirements, architecture, test strategy, and risk documents currently live in `docs/` and are linked from milestone records. The milestone record is authoritative for progress and approval status.
