@@ -20,4 +20,8 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 03 | Profiling and quality investigation | Approved and pushed (`6a27589`) | [03-profiling-and-quality.md](03-profiling-and-quality.md) |
 | 04 | Controlled data cleaning | Approved and pushed (`43198dc`) | [04-controlled-cleaning.md](04-controlled-cleaning.md) |
 
+## Proposed roadmap
+
+Milestones 5–12 follow the user-approved [Updated Roadmap](roadmap-v2.md). AI-assisted intent parsing and explanations are planned as an optional, local-first milestone after deterministic question contracts. Review Milestone 5's scope and acceptance criteria before implementation.
+
 Update this index whenever milestone status changes. Supporting requirements, architecture, test strategy, and risk documents currently live in `docs/` and are linked from milestone records. The milestone record is authoritative for progress and approval status.
