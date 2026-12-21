@@ -1,0 +1,4 @@
+[server]
+# Streamlit's widget/config limit is in MB. Allow enough transfer headroom for
+# a 10 MiB file; ingestion enforces the exact 10 MiB contract before parsing.
+maxUploadSize = 11

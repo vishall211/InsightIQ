@@ -1,2 +1,25 @@
 # InsightIQ
-An autonomous data analytics platform that transforms raw datasets into reliable data, actionable insights, and intelligent decisions.
+
+Where Data Meets Intelligence.
+
+InsightIQ is a session-based data analysis application. Its first workflow accepts a CSV or Excel workbook, previews a selected dataset, and reports its dimensions and inferred column types. The project is being built milestone by milestone; capabilities are documented only after implementation and verification.
+
+## Run locally
+
+Requires Python 3.10 or newer and [uv](https://docs.astral.sh/uv/).
+
+```bash
+chmod +x run.sh
+./run.sh
+```
+
+Choose GUI, tests, lint, formatting checks, or environment setup from the menu. You can still launch the GUI directly with `uv run streamlit run src/insightiq/app.py`.
+
+The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it lists visible worksheets and loads only the selected sheet. Dataset data is held in the active Streamlit session; it is not written to an application database or upload directory. Hosting infrastructure may have its own transient retention behavior.
+
+## Project status
+
+- Milestone 1 (Understand and Plan): approved and pushed. See [milestone record](milestones/01-understand-and-plan.md).
+- Milestone 2 (Project foundation and upload): approved; push pending. See [milestone record](milestones/02-foundation-and-upload.md).
+
+See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).
