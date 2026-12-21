@@ -2,7 +2,7 @@
 
 Where Data Meets Intelligence.
 
-InsightIQ is a session-based data analysis application. Its first workflow accepts a CSV or Excel workbook, previews a selected dataset, and reports its dimensions and inferred column types. The project is being built milestone by milestone; capabilities are documented only after implementation and verification.
+InsightIQ is a session-based data analysis application. It accepts a CSV or Excel workbook, previews a selected dataset, profiles columns, and reports deterministic data-quality findings. The project is being built milestone by milestone; capabilities are documented only after implementation and verification.
 
 ## Run locally
 
@@ -21,5 +21,6 @@ The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it l
 
 - Milestone 1 (Understand and Plan): approved and pushed. See [milestone record](milestones/01-understand-and-plan.md).
 - Milestone 2 (Project foundation and upload): approved and pushed. See [milestone record](milestones/02-foundation-and-upload.md).
+- Milestone 3 (Profiling and quality investigation): approved; push pending. See [milestone record](milestones/03-profiling-and-quality.md).
 
 See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).

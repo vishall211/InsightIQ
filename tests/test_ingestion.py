@@ -26,6 +26,16 @@ def workbook_bytes() -> bytes:
     return buffer.getvalue()
 
 
+def workbook_with_duplicate_headers() -> bytes:
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.append(["same", "same"])
+    sheet.append([1, 2])
+    buffer = BytesIO()
+    workbook.save(buffer)
+    return buffer.getvalue()
+
+
 def test_validate_upload_checks_extension_empty_and_limit() -> None:
     assert validate_upload("data.csv", b"a,b\n1,2") == ".csv"
     with pytest.raises(UploadError, match="empty"):
@@ -50,6 +60,11 @@ def test_load_csv_and_reject_empty_or_malformed() -> None:
         load_dataset("empty.csv", b"")
 
 
+def test_duplicate_source_csv_headers_are_preserved_as_metadata() -> None:
+    loaded = load_dataset("duplicates.csv", b"value,value\n1,2\n")
+    assert loaded.source_duplicate_columns == ("value",)
+
+
 def test_visible_worksheets_excludes_hidden_and_loads_selected_sheet() -> None:
     content = workbook_bytes()
     assert visible_worksheets(content) == ["Visible"]
@@ -58,6 +73,11 @@ def test_visible_worksheets_excludes_hidden_and_loads_selected_sheet() -> None:
     assert loaded.dataframe.iloc[0].to_dict() == {"item": "pen", "count": 3}
     with pytest.raises(UploadError, match="unavailable or hidden"):
         load_dataset("book.xlsx", content, "Hidden")
+
+
+def test_duplicate_source_excel_headers_are_reported() -> None:
+    loaded = load_dataset("duplicate.xlsx", workbook_with_duplicate_headers(), "Sheet")
+    assert loaded.source_duplicate_columns == ("same",)
 
 
 def test_corrupt_workbook_has_safe_error() -> None:

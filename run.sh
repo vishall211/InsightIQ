@@ -32,8 +32,8 @@ MENU
   case "$choice" in
     1) run_tool streamlit run src/insightiq/app.py ;;
     2) run_tool pytest ;;
-    3) run_tool ruff check src tests ;;
-    4) run_tool ruff format --check src tests ;;
+    3) run_tool ruff check src tests dataset/generate_sample.py ;;
+    4) run_tool ruff format --check src tests dataset/generate_sample.py ;;
     5)
       if command -v uv >/dev/null 2>&1; then
         uv sync --extra dev

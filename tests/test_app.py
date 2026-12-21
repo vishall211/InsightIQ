@@ -15,6 +15,9 @@ def test_csv_upload_preview_and_clear_session() -> None:
     assert app.session_state["insightiq_upload_bytes"] == b"item,count\npen,3\npaper,5\n"
     assert [metric.value for metric in app.metric[:2]] == ["2", "2"]
     assert "Dataset preview" in [header.value for header in app.subheader]
+    assert app.metric[-1].label == "Data quality score (heuristic)"
+    assert "Data profile" in [header.value for header in app.subheader]
+    assert "Data quality" in [header.value for header in app.subheader]
 
     app.button[-1].click().run()
     assert "insightiq_dataset" not in app.session_state

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import csv
 import warnings
 from dataclasses import dataclass
-from io import BytesIO
+from io import BytesIO, StringIO
 
 import pandas as pd
 from openpyxl import load_workbook
@@ -23,6 +24,7 @@ class LoadedDataset:
     dataframe: pd.DataFrame
     filename: str
     sheet_name: str | None = None
+    source_duplicate_columns: tuple[str, ...] = ()
 
 
 def validate_upload(filename: str, content: bytes) -> str:
@@ -65,11 +67,31 @@ def visible_worksheets(content: bytes) -> list[str]:
     return names
 
 
+def _csv_headers(content: bytes) -> list[str]:
+    try:
+        text = content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = content.decode("cp1252")
+    return next(csv.reader(StringIO(text)), [])
+
+
+def _duplicate_headers(headers: list[str]) -> tuple[str, ...]:
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for header in headers:
+        if header in seen and header not in duplicates:
+            duplicates.append(header)
+        seen.add(header)
+    return tuple(duplicates)
+
+
 def load_dataset(filename: str, content: bytes, sheet_name: str | None = None) -> LoadedDataset:
     """Parse a validated file into one in-memory dataframe."""
     suffix = validate_upload(filename, content)
+    source_duplicate_columns: tuple[str, ...] = ()
     try:
         if suffix == ".csv":
+            source_duplicate_columns = _duplicate_headers(_csv_headers(content))
             try:
                 with warnings.catch_warnings():
                     warnings.simplefilter("error", pd.errors.ParserWarning)
@@ -91,6 +113,16 @@ def load_dataset(filename: str, content: bytes, sheet_name: str | None = None) -
             selected_sheet = sheet_name or available[0]
             if selected_sheet not in available:
                 raise UploadError("Selected worksheet is unavailable or hidden.")
+            workbook = load_workbook(BytesIO(content), read_only=True, data_only=True)
+            try:
+                header_row = next(
+                    workbook[selected_sheet].iter_rows(min_row=1, max_row=1, values_only=True), ()
+                )
+                source_duplicate_columns = _duplicate_headers(
+                    ["" if value is None else str(value) for value in header_row]
+                )
+            finally:
+                workbook.close()
             frame = pd.read_excel(BytesIO(content), sheet_name=selected_sheet, engine="openpyxl")
     except UploadError:
         raise
@@ -103,4 +135,9 @@ def load_dataset(filename: str, content: bytes, sheet_name: str | None = None) -
         raise UploadError("The file contains no rows or columns to analyze.")
     if len(frame.columns) == 0:
         raise UploadError("The file contains no columns to analyze.")
-    return LoadedDataset(dataframe=frame, filename=filename, sheet_name=selected_sheet)
+    return LoadedDataset(
+        dataframe=frame,
+        filename=filename,
+        sheet_name=selected_sheet,
+        source_duplicate_columns=source_duplicate_columns,
+    )

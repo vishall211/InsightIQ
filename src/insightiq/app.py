@@ -11,6 +11,8 @@ from insightiq.ingestion.loader import (
     load_dataset,
     visible_worksheets,
 )
+from insightiq.profiling.engine import profile_dataframe
+from insightiq.quality.engine import investigate_quality
 
 DATA_KEY = "insightiq_dataset"
 BYTES_KEY = "insightiq_upload_bytes"
@@ -87,6 +89,32 @@ def main() -> None:
         source = st.session_state.get(BYTES_KEY, b"")
         st.download_button("Download original file", source, file_name=loaded.filename)
         st.button("Clear dataset", on_click=clear_dataset)
+
+        st.subheader("Data profile")
+        profile = profile_dataframe(frame)
+        st.dataframe(profile, width="stretch", hide_index=True)
+
+        st.subheader("Data quality")
+        quality = investigate_quality(frame, loaded.source_duplicate_columns)
+        score_label = f"{quality['score']:.1f} / 100" if quality["score"] is not None else "N/A"
+        st.metric("Data quality score (heuristic)", score_label)
+        st.caption(quality["score_note"])
+        st.dataframe(
+            [
+                {
+                    "Component": key.replace("_", " ").title(),
+                    "Score": value if value is not None else "N/A",
+                    "Effective weight": quality["score_weights"].get(key, "N/A"),
+                }
+                for key, value in quality["score_components"].items()
+            ],
+            width="stretch",
+            hide_index=True,
+        )
+        if quality["findings"]:
+            st.dataframe(quality["findings"], width="stretch", hide_index=True)
+        else:
+            st.success("No issues were detected by the current checks.")
 
 
 if __name__ == "__main__":
