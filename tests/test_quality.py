@@ -49,6 +49,8 @@ def test_quality_findings_and_score_are_explainable() -> None:
         "Duplicate rows",
         "Duplicate column name",
     } <= issues
+    constant_finding = next(f for f in report["findings"] if f["issue"] == "Constant column")
+    assert constant_finding["severity"] == "informational"
     category_finding = next(
         f for f in report["findings"] if f["issue"] == "Category spelling variants"
     )

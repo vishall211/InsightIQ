@@ -14,6 +14,7 @@ chmod +x run.sh
 ```
 
 Choose GUI, tests, lint, formatting checks, or environment setup from the menu. You can still launch the GUI directly with `uv run streamlit run src/insightiq/app.py`.
+The committed `uv.lock` pins the resolved dependency set; the setup option uses `uv sync --locked` to keep installs aligned with it.
 
 The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it lists visible worksheets and loads only the selected sheet. Dataset data is held in the active Streamlit session; it is not written to an application database or upload directory. Hosting infrastructure may have its own transient retention behavior.
 

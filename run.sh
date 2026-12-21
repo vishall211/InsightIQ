@@ -36,7 +36,7 @@ MENU
     4) run_tool ruff format --check src tests dataset/generate_sample.py ;;
     5)
       if command -v uv >/dev/null 2>&1; then
-        uv sync --extra dev
+        uv sync --locked --extra dev
       else
         printf 'Install uv first: https://docs.astral.sh/uv/getting-started/installation/\n' >&2
         exit 1

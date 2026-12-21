@@ -1,6 +1,6 @@
 # Milestone 03 — Dataset Profiling and Quality Investigation
 
-**Status:** Approved, committed, and pushed.  
+**Status:** Approved, committed, and pushed; follow-up audit fixes verified.
 **Stage mapping:** Build, Test, Review, and Document.  
 **Prerequisite:** Milestone 2 approved and pushed (`d671f1a`).
 
@@ -57,4 +57,7 @@ The deterministic profile/quality modules and app display are implemented. Tests
 - Profiling and quality checks are deterministic and do not modify the dataset.
 - Category variants and outliers are suggestions only; they do not establish data defects or justify automatic changes.
 - Review corrections: ordinary categorical text no longer reduces type-integrity score; variant affected-row counts now count rows using the flagged spellings rather than distinct spellings; non-finite numeric values are reported explicitly.
+- Final review adjustment: constant columns are informational candidates rather than automatically high-severity row issues.
+- Dependency reproducibility improvement: added `uv.lock`; `uv lock --check` and locked sync pass.
+- Browser check: locally loaded the 5.5 MiB sample through Streamlit, confirmed 33,191 rows and visible quality score, then cleared the session dataset.
 - The sample dataset exercises the currently implemented upload, profiling, and quality functionality. Cleaning, EDA, natural-language queries, and reports remain future milestones and cannot be validated by the current app yet.

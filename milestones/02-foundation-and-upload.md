@@ -38,6 +38,7 @@ Create the Python application foundation and a safe session-scoped upload workfl
 - Added ingestion tests for size/extension validation, CSV parsing, visible-sheet selection, and corrupt workbooks.
 - Updated README with installation/run instructions and current project status.
 - Added executable `run.sh` menu for launching the GUI, running tests and lint/format checks, and setting up the development environment.
+- A dependency lockfile was added during the later project audit; `uv lock --check` and `uv sync --locked --extra dev` both passed.
 
 ## Verification and limitations
 

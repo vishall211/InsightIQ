@@ -105,6 +105,7 @@ def investigate_quality(
                     "The column has at most one distinct non-null value.",
                     "Consider whether this field is useful for analysis.",
                     "distinct non-null values <= 1",
+                    descriptive=True,
                 )
             )
 
