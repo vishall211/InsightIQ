@@ -1,6 +1,6 @@
 # Milestone 02 — Project Foundation and Upload
 
-**Status:** Approved by user; commit and push pending.  
+**Status:** Approved, committed, and pushed.  
 **Stage mapping:** Build, with Test and Document evidence.  
 **Prerequisite:** Milestone 1 approved and pushed (`a062548`).
 
@@ -53,7 +53,7 @@ Create the Python application foundation and a safe session-scoped upload workfl
 
 ## Review outcome
 
-User said the milestone is working as expected and requested a menu launcher. Treat this as approval of Milestone 2. Commit and push are pending verification.
+User said the milestone is working as expected and requested a menu launcher. Treated as approval of Milestone 2. Commit `d671f1a` was pushed to `origin/main`.
 
 ## Evidence
 
