@@ -23,5 +23,6 @@ The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it l
 - Milestone 1 (Understand and Plan): approved and pushed. See [milestone record](milestones/01-understand-and-plan.md).
 - Milestone 2 (Project foundation and upload): approved and pushed. See [milestone record](milestones/02-foundation-and-upload.md).
 - Milestone 3 (Profiling and quality investigation): approved and pushed. See [milestone record](milestones/03-profiling-and-quality.md).
+- Milestone 4 (Controlled data cleaning): approved; commit and push in progress. See [milestone record](milestones/04-controlled-cleaning.md).
 
 See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).
