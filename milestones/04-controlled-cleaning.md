@@ -1,6 +1,6 @@
 # Milestone 04 — Controlled Data Cleaning
 
-**Status:** Approved by user on 2026-12-21; commit and push in progress.  
+**Status:** Approved and pushed (`43198dc`).
 **Stage mapping:** Build, Test, Review, and Document.  
 **Prerequisite:** Milestone 3 approved and pushed (`6a27589`).
 
@@ -59,5 +59,5 @@ Provide a small, explainable set of cleaning operations that users preview and a
 
 Approved by user on 2026-12-21. Commit and verified push details are recorded below. Milestone 5 planning may proceed; implementation remains subject to its own review boundary.
 
-- Commit: pending.
-- Remote push: pending.
+- Commit: `43198dca5b5f6ca305c9f4891f4e0fa9618c20fb` (`43198dc`).
+- Remote push: verified on `origin/main`; `git ls-remote` returned the same commit hash.
