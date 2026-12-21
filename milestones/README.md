@@ -17,6 +17,6 @@ This folder is the project progress ledger and the primary home for milestone pl
 |---|---|---|---|
 | 01 | Understand and Plan | Approved and pushed (`a062548`) | [01-understand-and-plan.md](01-understand-and-plan.md) |
 | 02 | Project foundation and upload | Approved and pushed (`d671f1a`) | [02-foundation-and-upload.md](02-foundation-and-upload.md) |
-| 03 | Profiling and quality investigation | Approved; push pending | [03-profiling-and-quality.md](03-profiling-and-quality.md) |
+| 03 | Profiling and quality investigation | Approved and pushed (`6a27589`) | [03-profiling-and-quality.md](03-profiling-and-quality.md) |
 
 Update this index whenever milestone status changes. Supporting requirements, architecture, test strategy, and risk documents currently live in `docs/` and are linked from milestone records. The milestone record is authoritative for progress and approval status.

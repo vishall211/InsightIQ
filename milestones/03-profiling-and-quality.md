@@ -1,6 +1,6 @@
 # Milestone 03 — Dataset Profiling and Quality Investigation
 
-**Status:** Approved by user; commit and push pending.  
+**Status:** Approved, committed, and pushed.  
 **Stage mapping:** Build, Test, Review, and Document.  
 **Prerequisite:** Milestone 2 approved and pushed (`d671f1a`).
 
@@ -41,7 +41,7 @@ Give users a reproducible profile of the selected dataset and a transparent, rul
 
 ## Review outcome
 
-Approved by user in this review request. Commit and push are pending verification.
+Approved by user in this review request. Commit `6a27589` was pushed to `origin/main`.
 
 ## Implementation and verification record
 
