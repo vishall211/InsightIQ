@@ -12,7 +12,7 @@ Streamlit UI
     -> profiling and quality rules
     -> cleaning planner/executor + session operation history
     -> analysis functions
-    -> constrained query planner -> allow-listed analysis functions
+    -> bounded question parser -> typed allow-listed plan -> deterministic analysis functions
     -> deterministic insight rules
     -> report/export builders
 
@@ -60,6 +60,8 @@ docs/
 ## Data ownership and isolation
 
 Each Streamlit session owns a session-state object containing source bytes, parsed original, working copy, findings, operation history, and transient results. Modules receive explicit data objects and return results rather than storing global mutable data. No database or local upload directory is used. Reset clears session state. Avoid caching dataset content across sessions; any cache added later must be keyed and scoped with explicit privacy review.
+
+The Ask Your Data path in Milestone 6 recognizes only the examples documented in the milestone record. It resolves column names by case-insensitive exact match and creates a typed plan containing column positions, a closed operation/aggregation, and a bounded result count. The validator checks positions and column types before deterministic execution. Query text is never evaluated as code or SQL; answers and selected source version are held in the active session.
 
 The hosting platform may maintain infrastructure logs or temporary process memory outside application control. Verify platform behavior and disclose this accurately; do not describe this model as guaranteed secure deletion.
 

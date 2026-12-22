@@ -34,6 +34,7 @@ from insightiq.ingestion.loader import (
 )
 from insightiq.profiling.engine import profile_dataframe
 from insightiq.quality.engine import investigate_quality
+from insightiq.questions.engine import QuestionError, execute_question, parse_question
 from insightiq.ui.charts import PALETTE, style_chart
 
 DATA_KEY = "insightiq_dataset"
@@ -46,6 +47,8 @@ REVISION_KEY = "insightiq_cleaning_revision"
 PREVIEW_KEY = "insightiq_cleaning_preview"
 AUTO_PREVIEW_KEY = "insightiq_auto_cleaning_preview"
 DERIVED_CACHE_KEY = "insightiq_derived_cache"
+QUESTIONS_KEY = "insightiq_question_answer"
+QUESTION_TEXT_KEY = "insightiq_question_text"
 
 
 def clear_dataset() -> None:
@@ -60,6 +63,8 @@ def clear_dataset() -> None:
         PREVIEW_KEY,
         AUTO_PREVIEW_KEY,
         DERIVED_CACHE_KEY,
+        QUESTIONS_KEY,
+        QUESTION_TEXT_KEY,
     ):
         st.session_state.pop(key, None)
     st.session_state[UPLOAD_GENERATION_KEY] = st.session_state.get(UPLOAD_GENERATION_KEY, 0) + 1
@@ -105,6 +110,8 @@ def main() -> None:
                 st.session_state[DERIVED_CACHE_KEY] = {}
                 st.session_state.pop(PREVIEW_KEY, None)
                 st.session_state.pop(AUTO_PREVIEW_KEY, None)
+                st.session_state.pop(QUESTIONS_KEY, None)
+                st.session_state[QUESTION_TEXT_KEY] = ""
                 st.success("Dataset loaded for this session.")
         except UploadError as exc:
             st.error(str(exc))
@@ -556,6 +563,99 @@ def main() -> None:
                         st.info("No valid dated observations are available for this trend.")
                 except AnalysisError as exc:
                     st.warning(str(exc))
+
+        st.subheader("Ask your data")
+        st.caption(
+            "This version answers a small set of exact, reproducible question patterns. "
+            "It does not send data or questions to an AI service."
+        )
+        with st.expander("Question examples"):
+            st.markdown(
+                "- `count rows by region`\n"
+                "- `average revenue by region`\n"
+                "- `top 5 region by count`\n"
+                "- `monthly average revenue by order_date`\n"
+                "- `correlation between price and quantity`\n"
+                "- `compare revenue by region` (grouped average)"
+            )
+        question = st.text_input(
+            "Ask a question about the selected data",
+            max_chars=500,
+            key=QUESTION_TEXT_KEY,
+            placeholder="For example: average revenue by region",
+        )
+        if st.button("Get answer", key="insightiq_ask_question", type="primary"):
+            try:
+                plan = parse_question(question, analysis_frame)
+                answer = execute_question(analysis_frame, plan, source_choice)
+                st.session_state[QUESTIONS_KEY] = {
+                    "answer": answer,
+                    "question": question.strip(),
+                    "generation": generation,
+                    "version": analysis_version,
+                    "revision": analysis_revision,
+                }
+            except QuestionError as exc:
+                st.session_state.pop(QUESTIONS_KEY, None)
+                st.error(str(exc))
+        saved_answer = st.session_state.get(QUESTIONS_KEY)
+        if (
+            saved_answer
+            and saved_answer["generation"] == generation
+            and saved_answer["version"] == analysis_version
+            and saved_answer["question"] == question.strip()
+        ):
+            if analysis_version == "original" or saved_answer["revision"] == revision:
+                answer = saved_answer["answer"]
+                st.info(answer.summary)
+                st.caption(
+                    f"Source: {answer.source_version} · Method: {answer.method} · "
+                    f"Rows used: {answer.valid_rows:,} · Rows excluded: {answer.excluded_rows:,}"
+                )
+                st.caption(answer.limitations)
+                if answer.result_rows:
+                    result_frame = pd.DataFrame(answer.result_rows)
+                    st.dataframe(result_frame, width="stretch", hide_index=True)
+                    if answer.chart_kind == "bar" and len(result_frame.columns) >= 2:
+                        result_figure = px.bar(
+                            result_frame,
+                            x=result_frame.columns[0],
+                            y=result_frame.columns[-1],
+                            labels={
+                                result_frame.columns[0]: str(result_frame.columns[0])
+                                .replace("_", " ")
+                                .title(),
+                                result_frame.columns[-1]: "Value",
+                            },
+                            title="Answer by group",
+                        )
+                        result_figure.update_traces(
+                            marker_color=PALETTE["primary"],
+                            hovertemplate="%{x}<br>Value: %{y:,.3g}<extra></extra>",
+                        )
+                        st.plotly_chart(
+                            style_chart(result_figure),
+                            width="stretch",
+                            config={"displayModeBar": "hover"},
+                        )
+                    elif answer.chart_kind == "line":
+                        result_figure = px.line(
+                            result_frame,
+                            x="month",
+                            y="value",
+                            markers=True,
+                            labels={"month": "Month (UTC)", "value": "Value"},
+                            title="Monthly answer",
+                        )
+                        result_figure.update_traces(
+                            line={"color": PALETTE["primary"], "width": 3},
+                            marker={"color": PALETTE["accent"], "size": 8},
+                        )
+                        st.plotly_chart(
+                            style_chart(result_figure),
+                            width="stretch",
+                            config={"displayModeBar": "hover"},
+                        )
 
         st.subheader("Automated cleaning recommendations")
         st.caption(

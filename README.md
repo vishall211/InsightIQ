@@ -18,6 +18,10 @@ The committed `uv.lock` pins the resolved dependency set; the setup option uses 
 
 The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it lists visible worksheets and loads only the selected sheet. Dataset data is held in the active Streamlit session; it is not written to an application database or upload directory. Hosting infrastructure may have its own transient retention behavior.
 
+## Ask your data
+
+Milestone 6 adds a bounded, deterministic question workflow. It recognizes documented patterns such as `count rows by region`, `average revenue by region`, `top 5 region by count`, `monthly average revenue by order_date`, and `correlation between price and quantity`. Column names must match exactly (case-insensitive). Unsupported prompts are rejected; questions and dataset rows are not sent to an AI service. See the [Milestone 6 record](milestones/06-bounded-ask-your-data.md) for grammar, calculation rules, limitations, and verification evidence.
+
 ## Project status
 
 - Milestone 1 (Understand and Plan): approved and pushed. See [milestone record](milestones/01-understand-and-plan.md).
@@ -25,6 +29,7 @@ The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it l
 - Milestone 3 (Profiling and quality investigation): approved and pushed. See [milestone record](milestones/03-profiling-and-quality.md).
 - Milestone 4 (Controlled data cleaning): approved and pushed (`43198dc`). See [milestone record](milestones/04-controlled-cleaning.md).
 - Milestone 5 (Deterministic analysis and visualizations): approved and pushed (`ab1e0ad`). See [milestone record](milestones/05-analysis-and-visualizations.md).
-- Proposed Milestones 6–12, including optional AI integration: [updated roadmap](milestones/roadmap-v2.md).
+- Milestone 6 (Bounded Ask Your Data): awaiting review. See [milestone record](milestones/06-bounded-ask-your-data.md).
+- Proposed Milestones 7–12, including optional AI integration: [updated roadmap](milestones/roadmap-v2.md).
 
 See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).
