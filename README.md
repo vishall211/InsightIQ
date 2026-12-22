@@ -29,7 +29,7 @@ Milestone 6 adds a bounded, deterministic question workflow. It recognizes docum
 - Milestone 3 (Profiling and quality investigation): approved and pushed. See [milestone record](milestones/03-profiling-and-quality.md).
 - Milestone 4 (Controlled data cleaning): approved and pushed (`43198dc`). See [milestone record](milestones/04-controlled-cleaning.md).
 - Milestone 5 (Deterministic analysis and visualizations): approved and pushed (`ab1e0ad`). See [milestone record](milestones/05-analysis-and-visualizations.md).
-- Milestone 6 (Bounded Ask Your Data): awaiting review. See [milestone record](milestones/06-bounded-ask-your-data.md).
+- Milestone 6 (Bounded Ask Your Data): approved and pushed (`3551d3d`). See [milestone record](milestones/06-bounded-ask-your-data.md).
 - Proposed Milestones 7–12, including optional AI integration: [updated roadmap](milestones/roadmap-v2.md).
 
 See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).

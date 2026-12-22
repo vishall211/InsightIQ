@@ -1,6 +1,6 @@
 # Milestone 06 — Bounded Ask Your Data
 
-**Status:** Implementation complete; awaiting user review.
+**Status:** Approved and pushed (`3551d3d`).
 **Stage mapping:** Build, Test, Review, and Document.
 **Prerequisites:** Milestones 1–5 approved and pushed.
 
@@ -67,8 +67,8 @@ Column names resolve by case-insensitive exact match after trimming and removing
 - Monthly metrics use UTC calendar months. Correlation is Pearson and descriptive only. Group results are capped at 20 categories, and top/bottom limits are capped at 20.
 - Lockfile validation passed with the project-local `uv` executable and a writable temporary cache path.
 
-Acceptance items are complete. User approved publication conditionally on this verification pass; commit and push remain pending.
+Acceptance items are complete. User approved publication conditionally on this verification pass.
 
 ## Review outcome
 
-Approved for publication after verification; commit and push are pending. Do not start Milestone 7 until the publication result is recorded and pushed.
+Approved by user after the full verification pass. Deliverables were committed as `3551d3d` and pushed to `origin/main`. Milestone 7 remains gated on the next user-approved milestone boundary.

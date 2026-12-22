@@ -20,10 +20,10 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 03 | Profiling and quality investigation | Approved and pushed (`6a27589`) | [03-profiling-and-quality.md](03-profiling-and-quality.md) |
 | 04 | Controlled data cleaning | Approved and pushed (`43198dc`) | [04-controlled-cleaning.md](04-controlled-cleaning.md) |
 | 05 | Deterministic analysis and visualizations | Approved and pushed (`ab1e0ad`) | [05-analysis-and-visualizations.md](05-analysis-and-visualizations.md) |
-| 06 | Bounded Ask Your Data | Awaiting review | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
+| 06 | Bounded Ask Your Data | Approved and pushed (`3551d3d`) | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
 
 ## Proposed roadmap
 
-Milestones 5–12 follow the user-approved [Updated Roadmap](roadmap-v2.md). AI-assisted intent parsing and explanations are planned as an optional, local-first milestone after deterministic question contracts. Milestone 6 implementation is complete and awaiting user review; approval is pending.
+Milestones 5–12 follow the user-approved [Updated Roadmap](roadmap-v2.md). AI-assisted intent parsing and explanations are planned as an optional, local-first milestone after deterministic question contracts. Milestone 6 is approved and pushed; Milestone 7 remains gated on the next user-approved milestone boundary.
 
 Update this index whenever milestone status changes. Supporting requirements, architecture, test strategy, and risk documents currently live in `docs/` and are linked from milestone records. The milestone record is authoritative for progress and approval status.
