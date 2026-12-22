@@ -49,7 +49,7 @@ Provide a small, explainable set of cleaning operations that users preview and a
 - Parsing failures are disclosed as values coerced to missing before approval.
 - Full sample workflow verification: loaded `dataset/insightiq_sample.csv` (5,520,560 bytes; 33,191 rows × 14 columns), generated a 20-operation recommendation plan, and previewed 4,757 → 1,941 missing cells while removing 191 exact duplicates. The remaining missing values were all in high-cardinality `customer_id`, which was withheld for review. Apply preserved the original frame and source bytes; undo restored the original working copy.
 - Manual sample workflow verification: previewed and approved median fill for 562 missing `discount_rate` values. The preview left the working copy unchanged before approval; the uploaded original remained unchanged after application.
-- Sample AppTest requires a longer timeout than Streamlit's default 3 seconds. A Streamlit Arrow conversion warning was observed while rendering mixed-type cleaning-history records; cleaning and state remained correct. These are recorded for follow-up, not treated as test failures.
+- Sample AppTest requires a longer timeout than Streamlit's default 3 seconds. A Streamlit Arrow conversion warning was observed while rendering mixed-type cleaning-history records; this warning was resolved in Milestone 5 by flattening the history display while preserving its stored state.
 
 ## Progress notes
 

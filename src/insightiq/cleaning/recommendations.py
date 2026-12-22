@@ -16,9 +16,11 @@ def _category_key(value: str) -> str:
     return unicodedata.normalize("NFKC", value).strip().casefold()
 
 
-def build_recommendations(frame: pd.DataFrame) -> dict[str, Any]:
+def build_recommendations(
+    frame: pd.DataFrame, quality: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Prepare safe, explicit operations and review-only notes from current data."""
-    quality = investigate_quality(frame)
+    quality = quality if quality is not None else investigate_quality(frame)
     suggestions: list[dict[str, Any]] = []
     review_notes: list[dict[str, str]] = []
     steps: list[dict[str, Any]] = []

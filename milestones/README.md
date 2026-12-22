@@ -19,6 +19,8 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 02 | Project foundation and upload | Approved and pushed (`d671f1a`) | [02-foundation-and-upload.md](02-foundation-and-upload.md) |
 | 03 | Profiling and quality investigation | Approved and pushed (`6a27589`) | [03-profiling-and-quality.md](03-profiling-and-quality.md) |
 | 04 | Controlled data cleaning | Approved and pushed (`43198dc`) | [04-controlled-cleaning.md](04-controlled-cleaning.md) |
+| 05 | Deterministic analysis and visualizations | Approved; commit and push in progress | [05-analysis-and-visualizations.md](05-analysis-and-visualizations.md) |
+| 05 | Deterministic analysis and visualizations | Awaiting user review | [05-analysis-and-visualizations.md](05-analysis-and-visualizations.md) |
 
 ## Proposed roadmap
 

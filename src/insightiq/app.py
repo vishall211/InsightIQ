@@ -2,9 +2,21 @@
 
 from __future__ import annotations
 
+import json
+
+import numpy as np
 import pandas as pd
+import plotly.express as px
 import streamlit as st
 
+from insightiq.analysis.engine import (
+    AnalysisError,
+    category_summary,
+    missingness_summary,
+    monthly_trend,
+    numeric_correlations,
+    numeric_summary,
+)
 from insightiq.cleaning.engine import (
     CleaningError,
     CleaningPreview,
@@ -22,6 +34,7 @@ from insightiq.ingestion.loader import (
 )
 from insightiq.profiling.engine import profile_dataframe
 from insightiq.quality.engine import investigate_quality
+from insightiq.ui.charts import PALETTE, style_chart
 
 DATA_KEY = "insightiq_dataset"
 BYTES_KEY = "insightiq_upload_bytes"
@@ -32,13 +45,22 @@ UNDO_KEY = "insightiq_cleaning_undo"
 REVISION_KEY = "insightiq_cleaning_revision"
 PREVIEW_KEY = "insightiq_cleaning_preview"
 AUTO_PREVIEW_KEY = "insightiq_auto_cleaning_preview"
+DERIVED_CACHE_KEY = "insightiq_derived_cache"
 
 
 def clear_dataset() -> None:
     """Remove application-owned dataset state from this Streamlit session."""
     st.session_state.pop(DATA_KEY, None)
     st.session_state.pop(BYTES_KEY, None)
-    for key in (WORKING_KEY, HISTORY_KEY, UNDO_KEY, REVISION_KEY, PREVIEW_KEY, AUTO_PREVIEW_KEY):
+    for key in (
+        WORKING_KEY,
+        HISTORY_KEY,
+        UNDO_KEY,
+        REVISION_KEY,
+        PREVIEW_KEY,
+        AUTO_PREVIEW_KEY,
+        DERIVED_CACHE_KEY,
+    ):
         st.session_state.pop(key, None)
     st.session_state[UPLOAD_GENERATION_KEY] = st.session_state.get(UPLOAD_GENERATION_KEY, 0) + 1
 
@@ -80,6 +102,7 @@ def main() -> None:
                 st.session_state[HISTORY_KEY] = []
                 st.session_state[UNDO_KEY] = []
                 st.session_state[REVISION_KEY] = 0
+                st.session_state[DERIVED_CACHE_KEY] = {}
                 st.session_state.pop(PREVIEW_KEY, None)
                 st.session_state.pop(AUTO_PREVIEW_KEY, None)
                 st.success("Dataset loaded for this session.")
@@ -113,12 +136,23 @@ def main() -> None:
         st.download_button("Download original file", source, file_name=loaded.filename)
         st.button("Clear dataset", on_click=clear_dataset)
 
+        revision = st.session_state.get(REVISION_KEY, 0)
+        generation = st.session_state.get(UPLOAD_GENERATION_KEY, 0)
+        cache = st.session_state.setdefault(DERIVED_CACHE_KEY, {})
+        working_cache_key = (generation, "working", revision)
+        if working_cache_key not in cache:
+            cache[working_cache_key] = {
+                "profile": profile_dataframe(frame),
+                "quality": investigate_quality(frame, loaded.source_duplicate_columns),
+            }
+        working_derived = cache[working_cache_key]
+        profile = working_derived["profile"]
+
         st.subheader("Data profile")
-        profile = profile_dataframe(frame)
         st.dataframe(profile, width="stretch", hide_index=True)
 
         st.subheader("Data quality")
-        quality = investigate_quality(frame, loaded.source_duplicate_columns)
+        quality = working_derived["quality"]
         score_label = f"{quality['score']:.1f} / 100" if quality["score"] is not None else "N/A"
         st.metric("Data quality score (heuristic)", score_label)
         st.caption(quality["score_note"])
@@ -143,12 +177,392 @@ def main() -> None:
         else:
             st.success("No issues were detected by the current checks.")
 
+        st.subheader("Explore your data")
+        st.caption(
+            "Choose a view to see a few clear takeaways. Hover over a chart for exact values. "
+            "Exploring data never changes it."
+        )
+        source_choice = st.radio(
+            "Use",
+            ["Current version", "Uploaded original"],
+            horizontal=True,
+            key="insightiq_analysis_version",
+        )
+        analysis_version = "working" if source_choice == "Current version" else "original"
+        analysis_frame = frame if analysis_version == "working" else loaded.dataframe
+        analysis_revision = revision if analysis_version == "working" else 0
+        analysis_cache_key = (generation, analysis_version, analysis_revision)
+        if analysis_cache_key not in cache:
+            cache[analysis_cache_key] = {
+                "profile": profile
+                if analysis_version == "working"
+                else profile_dataframe(analysis_frame)
+            }
+        analysis_profile = cache[analysis_cache_key]["profile"]
+        source_note = f"Using the {source_choice.lower()}."
+        numeric_positions = [
+            position
+            for position in range(analysis_frame.shape[1])
+            if pd.api.types.is_numeric_dtype(analysis_frame.dtypes.iloc[position])
+            and not pd.api.types.is_bool_dtype(analysis_frame.dtypes.iloc[position])
+        ]
+        category_positions = [
+            position
+            for position in range(analysis_frame.shape[1])
+            if (
+                pd.api.types.is_object_dtype(analysis_frame.dtypes.iloc[position])
+                or pd.api.types.is_string_dtype(analysis_frame.dtypes.iloc[position])
+                or pd.api.types.is_bool_dtype(analysis_frame.dtypes.iloc[position])
+                or isinstance(analysis_frame.dtypes.iloc[position], pd.CategoricalDtype)
+            )
+        ]
+        date_positions = [
+            int(item["position"])
+            for item in analysis_profile
+            if item["kind"] == "date"
+            or pd.api.types.is_datetime64_any_dtype(
+                analysis_frame.dtypes.iloc[int(item["position"])]
+            )
+        ]
+        analysis_tabs = st.tabs(["Numbers", "Missing data", "Compare", "Trends"])
+        with analysis_tabs[0]:
+            if not numeric_positions:
+                st.info("No numeric columns are available for numeric analysis.")
+            else:
+                numeric_position = st.selectbox(
+                    "Numeric column",
+                    numeric_positions,
+                    format_func=lambda pos: f"{pos}: {analysis_frame.columns[pos]}",
+                    key="insightiq_numeric_column",
+                )
+                try:
+                    summary = numeric_summary(analysis_frame, numeric_position)
+                    st.caption(source_note)
+                    st.caption(
+                        "The chart groups values into ranges. Taller bars mean more rows fall "
+                        "within that range."
+                    )
+                    summary_cells = st.columns(3)
+                    summary_cells[0].metric(
+                        "Average",
+                        f"{summary['mean']:,.4g}" if summary["mean"] is not None else "N/A",
+                    )
+                    summary_cells[1].metric(
+                        "Middle value",
+                        f"{summary['median']:,.4g}" if summary["median"] is not None else "N/A",
+                    )
+                    summary_cells[2].metric("Rows used", f"{summary['valid_count']:,}")
+                    with st.expander("See the full number summary"):
+                        st.dataframe([summary], width="stretch", hide_index=True)
+                    values = pd.to_numeric(
+                        analysis_frame.iloc[:, numeric_position], errors="coerce"
+                    )
+                    values = values[np.isfinite(values)]
+                    if len(values):
+                        fig = px.histogram(
+                            x=values,
+                            nbins=30,
+                            labels={
+                                "x": str(analysis_frame.columns[numeric_position]),
+                                "count": "Rows",
+                            },
+                            title=f"Values in {analysis_frame.columns[numeric_position]}",
+                        )
+                        fig.update_traces(
+                            marker_color=PALETTE["primary"],
+                            marker_line_color="white",
+                            marker_line_width=0.6,
+                            hovertemplate="Value: %{x}<br>Rows in this range: %{y}<extra></extra>",
+                        )
+                        st.plotly_chart(
+                            style_chart(fig), width="stretch", config={"displayModeBar": "hover"}
+                        )
+                    else:
+                        st.info("No finite numeric values are available to plot.")
+                except AnalysisError as exc:
+                    st.warning(str(exc))
+        with analysis_tabs[1]:
+            missing_rows = missingness_summary(analysis_frame)
+            affected_columns = [item for item in missing_rows if item["missing_count"]]
+            if len(analysis_frame) and affected_columns:
+                largest = max(affected_columns, key=lambda item: item["missing_pct"])
+                st.info(
+                    f"{len(affected_columns)} of {len(missing_rows)} columns have blank cells. "
+                    f"Most are in **{largest['column']}** "
+                    f"({largest['missing_pct']:.1f}% of rows)."
+                )
+                st.caption("Bars show blank cells in each column. Hover for count and percentage.")
+                visible_missing = sorted(
+                    missing_rows, key=lambda item: item["missing_count"], reverse=True
+                )
+                fig = px.bar(
+                    x=[item["missing_count"] for item in visible_missing],
+                    y=[f"{item['position']}: {item['column']}" for item in visible_missing],
+                    orientation="h",
+                    custom_data=[[item["missing_pct"] for item in visible_missing]],
+                    color=[item["missing_pct"] for item in visible_missing],
+                    color_continuous_scale=["#DCEEF3", PALETTE["primary"]],
+                    labels={"x": "Blank cells", "y": "Column", "color": "Blank cells"},
+                    title="Where values are blank",
+                )
+                fig.update_traces(
+                    hovertemplate=(
+                        "%{y}<br>Missing rows: %{x:,}<br>Missing: %{customdata[0]:.1f}%"
+                        "<extra></extra>"
+                    )
+                )
+                fig.update_layout(coloraxis_showscale=False)
+                st.plotly_chart(
+                    style_chart(fig), width="stretch", config={"displayModeBar": "hover"}
+                )
+                with st.expander("See counts for every column"):
+                    st.dataframe(missing_rows, width="stretch", hide_index=True)
+            elif not len(analysis_frame):
+                st.info("Missing-value percentages are not defined for a zero-row dataset.")
+            else:
+                st.success("Every column is complete. No blank cells were found.")
+        with analysis_tabs[2]:
+            comparison_modes = []
+            if category_positions:
+                comparison_modes.append("Compare groups")
+            if len(numeric_positions) >= 2:
+                comparison_modes.append("See how numbers move together")
+            if not comparison_modes:
+                st.info("This dataset needs categories or at least two number columns to compare.")
+            else:
+                default_mode = (
+                    "Compare groups"
+                    if "Compare groups" in comparison_modes
+                    else comparison_modes[0]
+                )
+                compare_mode = st.selectbox(
+                    "What would you like to compare?",
+                    comparison_modes,
+                    index=comparison_modes.index(default_mode),
+                    key="insightiq_compare_mode",
+                )
+                if compare_mode == "Compare groups":
+                    category_position = st.selectbox(
+                        "Choose a group column",
+                        category_positions,
+                        format_func=lambda pos: str(analysis_frame.columns[pos]),
+                        key="insightiq_category_column",
+                    )
+                    category_metric_options: list[int | None] = [None, *numeric_positions]
+                    category_metric = st.selectbox(
+                        "What should the bars show?",
+                        category_metric_options,
+                        format_func=lambda pos: (
+                            "Number of rows"
+                            if pos is None
+                            else f"Average {analysis_frame.columns[pos]}"
+                        ),
+                        key="insightiq_category_metric",
+                    )
+                    try:
+                        comparison = category_summary(
+                            analysis_frame, category_position, category_metric
+                        )
+                        st.caption(source_note)
+                        categories = [item["category"] for item in comparison["records"]]
+                        values = [
+                            item["mean"] if category_metric is not None else item["count"]
+                            for item in comparison["records"]
+                        ]
+                        if comparison["other_category_count"]:
+                            categories.append("Other groups")
+                            values.append(
+                                comparison["other_category_count"]
+                                if category_metric is None
+                                else None
+                            )
+                        plot_data = [
+                            (category, value)
+                            for category, value in zip(categories, values, strict=True)
+                            if value is not None
+                        ]
+                        if plot_data:
+                            top = max(plot_data, key=lambda item: item[1])
+                            takeaway = (
+                                "has the most rows"
+                                if category_metric is None
+                                else "has the highest average"
+                            )
+                            st.info(f"**{top[0]}** {takeaway} ({top[1]:,.3g}).")
+                            fig = px.bar(
+                                x=[item[1] for item in plot_data],
+                                y=[item[0] for item in plot_data],
+                                orientation="h",
+                                labels={
+                                    "x": "Average value" if category_metric is not None else "Rows",
+                                    "y": str(analysis_frame.columns[category_position]),
+                                },
+                                title=(f"{analysis_frame.columns[category_position]} groups"),
+                            )
+                            fig.update_traces(
+                                marker_color=PALETTE["secondary"],
+                                hovertemplate="%{y}<br>Value: %{x:,.3g}<extra></extra>",
+                            )
+                            fig.update_yaxes(
+                                categoryorder="array",
+                                categoryarray=[item[0] for item in plot_data][::-1],
+                            )
+                            st.plotly_chart(
+                                style_chart(fig),
+                                width="stretch",
+                                config={"displayModeBar": "hover"},
+                            )
+                            st.caption(
+                                "Blank group labels excluded: "
+                                f"{comparison['missing_category_count']:,}. "
+                                "Only the 20 most common groups are shown."
+                            )
+                        with st.expander("See exact group values"):
+                            st.dataframe(comparison["records"], width="stretch", hide_index=True)
+                        if category_metric is not None and comparison["other_category_count"]:
+                            st.caption(
+                                "Smaller groups are not combined into an average, because a pooled "
+                                "average could be misleading."
+                            )
+                    except AnalysisError as exc:
+                        st.warning(str(exc))
+                else:
+                    selected_numeric = st.multiselect(
+                        "Choose number columns",
+                        numeric_positions,
+                        default=numeric_positions[: min(8, len(numeric_positions))],
+                        format_func=lambda pos: str(analysis_frame.columns[pos]),
+                        key="insightiq_correlation_columns",
+                        help=(
+                            "Choose up to 12 columns. The app compares their patterns, not causes."
+                        ),
+                    )
+                    if len(selected_numeric) > 12:
+                        st.warning("Choose at most 12 number columns.")
+                    elif len(selected_numeric) >= 2:
+                        pairs = numeric_correlations(analysis_frame, selected_numeric)
+                        st.caption(
+                            f"{source_note} Strong colors mean the two columns tend to move "
+                            "together; opposite colors mean they often move in different "
+                            "directions. "
+                            "This does not show that one causes the other."
+                        )
+                        labels = [
+                            f"{position}: {analysis_frame.columns[position]}"
+                            for position in selected_numeric
+                        ]
+                        matrix = pd.DataFrame(np.eye(len(labels)), index=labels, columns=labels)
+                        for pair in pairs:
+                            left_label = f"{pair['left_position']}: {pair['left_column']}"
+                            right_label = f"{pair['right_position']}: {pair['right_column']}"
+                            matrix.loc[left_label, right_label] = pair["pearson_r"]
+                            matrix.loc[right_label, left_label] = pair["pearson_r"]
+                        correlation_figure = px.imshow(
+                            matrix,
+                            zmin=-1,
+                            zmax=1,
+                            color_continuous_scale="RdBu_r",
+                            text_auto=".2f",
+                            aspect="auto",
+                            title="How number columns move together",
+                            labels={"x": "Column", "y": "Column", "color": "Pattern"},
+                        )
+                        correlation_figure.update_layout(
+                            coloraxis_colorbar={"title": "Move together ← → opposite"}
+                        )
+                        st.plotly_chart(
+                            style_chart(correlation_figure),
+                            width="stretch",
+                            config={"displayModeBar": "hover"},
+                        )
+                        exact_pairs = [item for item in pairs if item["pearson_r"] is not None]
+                        if exact_pairs:
+                            strongest = max(exact_pairs, key=lambda item: abs(item["pearson_r"]))
+                            strength = (
+                                "strong"
+                                if abs(strongest["pearson_r"]) >= 0.7
+                                else "moderate"
+                                if abs(strongest["pearson_r"]) >= 0.4
+                                else "weak"
+                            )
+                            direction = (
+                                "tend to rise and fall together"
+                                if strongest["pearson_r"] > 0
+                                else "tend to move in opposite directions"
+                            )
+                            st.info(
+                                f"The clearest pattern is between **{strongest['left_column']}** "
+                                f"and **{strongest['right_column']}**: a {strength} tendency to "
+                                f"{direction}. This is a pattern, not proof of cause."
+                            )
+                        with st.expander("See exact comparison values and row counts"):
+                            st.dataframe(pairs, width="stretch", hide_index=True)
+        with analysis_tabs[3]:
+            if not date_positions:
+                st.info("No date-like columns are available for trend analysis.")
+            else:
+                date_position = st.selectbox(
+                    "Choose a date field",
+                    date_positions,
+                    format_func=lambda pos: str(analysis_frame.columns[pos]),
+                    key="insightiq_trend_date_column",
+                )
+                numeric_options: list[int | None] = [None, *numeric_positions]
+                trend_numeric = st.selectbox(
+                    "What should the chart show?",
+                    numeric_options,
+                    format_func=lambda pos: (
+                        "Number of rows per month"
+                        if pos is None
+                        else f"Average {analysis_frame.columns[pos]} per month"
+                    ),
+                    key="insightiq_trend_measure",
+                )
+                try:
+                    trend = monthly_trend(analysis_frame, date_position, trend_numeric)
+                    st.caption(
+                        f"{source_note} Each point represents one month. "
+                        f"{trend['excluded_count']:,} rows without a usable date or value "
+                        "are left out."
+                    )
+                    if trend["records"]:
+                        highest = max(trend["records"], key=lambda item: item["value"])
+                        st.info(
+                            "Highest month: "
+                            f"**{pd.Timestamp(highest['month']).strftime('%B %Y')}** "
+                            f"({highest['value']:,.3g})."
+                        )
+                        fig = px.line(
+                            x=[item["month"] for item in trend["records"]],
+                            y=[item["value"] for item in trend["records"]],
+                            markers=True,
+                            labels={
+                                "x": "Month (UTC)",
+                                "y": trend["numeric_column"] or "Rows",
+                            },
+                            title=f"Monthly trend — {trend['date_column']}",
+                        )
+                        fig.update_traces(
+                            line={"color": PALETTE["primary"], "width": 3},
+                            marker={"color": PALETTE["accent"], "size": 8},
+                            hovertemplate="%{x|%b %Y}<br>%{y:,.3g}<extra></extra>",
+                        )
+                        st.plotly_chart(
+                            style_chart(fig), width="stretch", config={"displayModeBar": "hover"}
+                        )
+                        with st.expander("See monthly values"):
+                            st.dataframe(trend["records"], width="stretch", hide_index=True)
+                    else:
+                        st.info("No valid dated observations are available for this trend.")
+                except AnalysisError as exc:
+                    st.warning(str(exc))
+
         st.subheader("Automated cleaning recommendations")
         st.caption(
             "Recommendations use deterministic, explainable rules on this session's data. "
             "No external AI service receives the dataset. Review each suggestion before previewing."
         )
-        recommendations = build_recommendations(frame)
+        recommendations = build_recommendations(frame, quality=quality)
         selected_steps: list[dict[str, object]] = []
         for suggestion in recommendations["suggestions"]:
             checked = st.checkbox(
@@ -350,7 +764,16 @@ def main() -> None:
         history = st.session_state.get(HISTORY_KEY, [])
         if history:
             st.subheader("Cleaning history")
-            st.dataframe(history, width="stretch", hide_index=True)
+            history_rows = [
+                {
+                    "Operation": json.dumps(item["operation"], default=str, ensure_ascii=False),
+                    "Rows": f"{item['rows_before']:,} → {item['rows_after']:,}",
+                    "Columns": f"{item['columns_before']:,} → {item['columns_after']:,}",
+                    "Blank cells": f"{item['missing_before']:,} → {item['missing_after']:,}",
+                }
+                for item in history
+            ]
+            st.dataframe(history_rows, width="stretch", hide_index=True)
         if st.session_state.get(UNDO_KEY):
             if st.button("Undo last operation"):
                 st.session_state[WORKING_KEY] = st.session_state[UNDO_KEY].pop()

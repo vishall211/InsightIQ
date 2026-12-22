@@ -16,7 +16,7 @@ def test_csv_upload_preview_and_clear_session() -> None:
     assert app.session_state["insightiq_upload_bytes"] == b"item,count\npen,3\npaper,5\n"
     assert [metric.value for metric in app.metric[:2]] == ["2", "2"]
     assert "Dataset preview" in [header.value for header in app.subheader]
-    assert app.metric[-1].label == "Data quality score (heuristic)"
+    assert any(metric.label == "Data quality score (heuristic)" for metric in app.metric)
     assert "Data profile" in [header.value for header in app.subheader]
     assert "Data quality" in [header.value for header in app.subheader]
 
@@ -65,9 +65,11 @@ def test_fill_missing_is_approved_on_working_copy_only() -> None:
     app.button[0].click().run()
     original = app.session_state["insightiq_dataset"].dataframe
 
-    app.selectbox[0].select("Fill missing values").run()
-    app.selectbox[1].select(0).run()
-    app.selectbox[2].select("mean").run()
+    next(item for item in app.selectbox if item.label == "Cleaning operation").select(
+        "Fill missing values"
+    ).run()
+    next(item for item in app.selectbox if item.label == "Column").select(0).run()
+    next(item for item in app.selectbox if item.label == "Fill strategy").select("mean").run()
     next(button for button in app.button if button.label == "Preview cleaning change").click().run()
     assert app.session_state["insightiq_cleaning_preview"]["preview"].dataframe.iloc[1, 0] == 2
     assert app.session_state["insightiq_working_dataframe"].iloc[1, 0] != 2
@@ -114,3 +116,37 @@ def test_automated_plan_preview_discard_apply_and_undo_preserve_original() -> No
     next(button for button in app.button if button.label == "Undo last operation").click().run()
     assert app.session_state["insightiq_working_dataframe"].shape[0] == 4
     assert app.session_state["insightiq_dataset"].dataframe.equals(original)
+
+
+def test_eda_ui_renders_charts_and_allows_original_source_selection() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    content = (
+        b"date,group,amount,cost\n"
+        b"2025-01-03,A,2,1\n"
+        b"2025-01-12,A,4,2\n"
+        b"2025-02-08,B,10,5\n"
+        b"2025-02-18,B,12,6\n"
+        b"2025-03-01,,8,4\n"
+    )
+    app.get("file_uploader")[0].upload("eda.csv", content, "text/csv").run()
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert "Explore your data" in [header.value for header in app.subheader]
+    assert len(app.get("plotly_chart")) >= 4
+    assert any(item.label == "What would you like to compare?" for item in app.selectbox)
+    next(item for item in app.selectbox if item.label == "What would you like to compare?").select(
+        "See how numbers move together"
+    ).run()
+    assert not app.exception
+    assert len(app.get("plotly_chart")) >= 4
+    assert (
+        next(
+            item for item in app.selectbox if item.label == "What would you like to compare?"
+        ).value
+        == "See how numbers move together"
+    )
+    app.session_state["insightiq_analysis_version"] = "Uploaded original"
+    app.run()
+    assert not app.exception
+    assert app.session_state["insightiq_analysis_version"] == "Uploaded original"

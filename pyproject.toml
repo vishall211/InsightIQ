@@ -13,6 +13,7 @@ dependencies = [
   "pandas>=2.2,<3",
   "streamlit>=1.50,<2",
   "openpyxl>=3.1,<4",
+  "plotly>=6,<7",
 ]
 
 [project.optional-dependencies]
