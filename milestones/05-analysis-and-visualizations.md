@@ -1,6 +1,6 @@
 # Milestone 05 — Deterministic Analysis and Visualizations
 
-**Status:** User acceptance review passed; commit and push in progress.  
+**Status:** Approved and pushed (`ab1e0ad`).
 **Stage mapping:** Build, Test, Review, and Document.  
 **Prerequisites:** Milestones 1–4 approved and pushed.
 
@@ -72,5 +72,5 @@ Provide reproducible exploratory analysis on the original or approved working co
 
 The user requested a compare-and-verify review before GitHub publication. All listed acceptance checks passed; Milestone 5 is approved for publication. Do not start Milestone 6 until this milestone's commit and push are verified.
 
-- Commit: pending.
-- Remote push: pending.
+- Commit: `ab1e0ad6d5f7a1919044bd20adfaef0017a57320` (`ab1e0ad`).
+- Remote push: verified on `origin/main`; `git ls-remote` returned the same commit hash.
