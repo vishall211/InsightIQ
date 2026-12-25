@@ -1,6 +1,6 @@
 # InsightIQ Updated Roadmap
 
-**Status:** Roadmap approved by user. Milestone 4 is approved and pushed. Each milestone still needs its own scope and acceptance review before implementation begins.
+**Status:** Roadmap approved by user. Milestones 1–8 are approved and pushed. Milestone 9 is next and needs its own scope and acceptance review before implementation.
 
 ## Product and AI boundaries
 

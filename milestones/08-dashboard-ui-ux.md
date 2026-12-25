@@ -1,6 +1,6 @@
 # Milestone 08 — Dashboard UI/UX and themes
 
-**Status:** User approved. Commit and push in progress.
+**Status:** Approved and pushed (`0932c30`).
 
 ## Objective
 
@@ -33,7 +33,8 @@ Replace the long, default Streamlit presentation with a professional, clear inte
 - [x] Aligned related original-file actions and the Ask input/submit controls. Download and undo actions share a row when both are available.
 - [x] Added a regression test for theme choices and top-level sections.
 - [x] User review and approval received.
-- [ ] Commit and verify push.
+- [x] Commit created as `0932c300ed4735c6e7b0f4fc05e749d3ea2bb06f`.
+- [x] Push verified. `origin/main` points to `0932c300ed4735c6e7b0f4fc05e749d3ea2bb06f`.
 
 ## Verification evidence
 
@@ -54,4 +55,4 @@ Replace the long, default Streamlit presentation with a professional, clear inte
 
 ## Review outcome
 
-User approved Milestone 08. Commit and push verification are in progress.
+User approved Milestone 08. Commit `0932c300ed4735c6e7b0f4fc05e749d3ea2bb06f` was pushed to `origin/main`. `git ls-remote origin refs/heads/main` verified the same commit.
