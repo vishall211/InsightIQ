@@ -1,8 +1,8 @@
 # Milestone 07 — Optional AI adapter and model evaluation
 
-**Status:** User approved; publication in progress.
+**Status:** Approved and pushed (`5cb59fa`).
 
-**Stage mapping:** Understand, Plan, Build, Test, Review, Document, and Automate complete; Ship in progress.
+**Stage mapping:** Understand, Plan, Build, Test, Review, Document, Ship, and Automate complete.
 **Prerequisites:** Milestone 6 approved and pushed (`3551d3d`, publication record `f02bbde`).
 
 ## Objective
@@ -78,4 +78,4 @@ Measure whether a small local model improves natural-language question understan
 
 ## Review outcome
 
-User approved publication after the final end-to-end pass. The implementation and verification criteria pass. Git publication is in progress.
+User approved publication after the final end-to-end pass. Deliverables were committed as `5cb59fa` and pushed to `origin/main`. Verified remote `refs/heads/main` at `5cb59fac7ca72a440a7e5ab3a6ffbf8763c2d26d`.

@@ -32,7 +32,7 @@ To enable the optional fallback, install Ollama separately, pull the selected mo
 - Milestone 4 (Controlled data cleaning): approved and pushed (`43198dc`). See [milestone record](milestones/04-controlled-cleaning.md).
 - Milestone 5 (Deterministic analysis and visualizations): approved and pushed (`ab1e0ad`). See [milestone record](milestones/05-analysis-and-visualizations.md).
 - Milestone 6 (Bounded Ask Your Data): approved and pushed (`3551d3d`). See [milestone record](milestones/06-bounded-ask-your-data.md).
-- Milestone 7 (Optional AI adapter and model evaluation): user approved; publication in progress. See [milestone record](milestones/07-ai-adapter-and-model-evaluation.md), [model evaluation report](docs/evidence/m7-model-evaluation.json), and [advisory smoke evidence](docs/evidence/m7-ai-advisory-smoke.json).
+- Milestone 7 (Optional AI adapter and model evaluation): approved and pushed (`5cb59fa`). See [milestone record](milestones/07-ai-adapter-and-model-evaluation.md), [model evaluation report](docs/evidence/m7-model-evaluation.json), and [advisory smoke evidence](docs/evidence/m7-ai-advisory-smoke.json).
 - Proposed Milestones 8–12: [updated roadmap](milestones/roadmap-v2.md).
 
 See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).

@@ -21,7 +21,7 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 04 | Controlled data cleaning | Approved and pushed (`43198dc`) | [04-controlled-cleaning.md](04-controlled-cleaning.md) |
 | 05 | Deterministic analysis and visualizations | Approved and pushed (`ab1e0ad`) | [05-analysis-and-visualizations.md](05-analysis-and-visualizations.md) |
 | 06 | Bounded Ask Your Data | Approved and pushed (`3551d3d`) | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
-| 07 | Optional AI adapter and model evaluation | User approved; publication in progress | [07-ai-adapter-and-model-evaluation.md](07-ai-adapter-and-model-evaluation.md) |
+| 07 | Optional AI adapter and model evaluation | Approved and pushed (`5cb59fa`) | [07-ai-adapter-and-model-evaluation.md](07-ai-adapter-and-model-evaluation.md) |
 
 ## Proposed roadmap
 
