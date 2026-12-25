@@ -1,0 +1,24 @@
+{
+  "benchmark_version": 1,
+  "run_at_utc": "2026-12-25T08:08:22.123878+00:00",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "runtime_version": "0.40.26",
+  "fixture": "two grouped averages and three pre-existing cleaning guidance items",
+  "answer_highlight": {
+    "row_index": 0,
+    "claim": "representative",
+    "text": "A computed result for mean of revenue by region: East, at 20.",
+    "latency_ms": 3250.41
+  },
+  "cleaning_priority": {
+    "item_ids": [
+      "suggestion:0",
+      "suggestion:1",
+      "review_note:0"
+    ],
+    "item_count": 3,
+    "latency_ms": 1275.42,
+    "contains_only_existing_items": true
+  }
+}

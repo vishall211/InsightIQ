@@ -20,7 +20,9 @@ The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it l
 
 ## Ask your data
 
-Milestone 6 adds a bounded, deterministic question workflow. It recognizes documented patterns such as `count rows by region`, `average revenue by region`, `top 5 region by count`, `monthly average revenue by order_date`, and `correlation between price and quantity`. Column names must match exactly (case-insensitive). Unsupported prompts are rejected; questions and dataset rows are not sent to an AI service. See the [Milestone 6 record](milestones/06-bounded-ask-your-data.md) for grammar, calculation rules, limitations, and verification evidence.
+Milestone 6 provides bounded, deterministic question patterns, including `count rows by region`, `average revenue by region`, `top 5 region by count`, monthly trends, and correlations. An optional Milestone 7 local Qwen adapter can interpret other phrasing, select a verified result highlight, and prioritize existing deterministic cleaning recommendations. It is disabled by default. Configure `INSIGHTIQ_AI_MODEL` (for example, `qwen3:4b-instruct-2507-q4_K_M`) and enable the session checkbox to use it. The local model can receive the question, column names/types, computed answer aggregates, and minimized recommendation metadata. It never receives raw rows or file bytes, and its output cannot calculate answers or create cleaning operations. See [Milestone 6](milestones/06-bounded-ask-your-data.md) and [Milestone 7](milestones/07-ai-adapter-and-model-evaluation.md) for the contracts and evidence.
+
+To enable the optional fallback, install Ollama separately, pull the selected model with `ollama pull qwen3:4b-instruct-2507-q4_K_M`, start Ollama, then set `INSIGHTIQ_AI_MODEL=qwen3:4b-instruct-2507-q4_K_M` before launching InsightIQ. Without that setting, the app uses the M6 deterministic workflow only. Local inference adds model memory and latency requirements; it is not needed to run the app.
 
 ## Project status
 
@@ -30,6 +32,7 @@ Milestone 6 adds a bounded, deterministic question workflow. It recognizes docum
 - Milestone 4 (Controlled data cleaning): approved and pushed (`43198dc`). See [milestone record](milestones/04-controlled-cleaning.md).
 - Milestone 5 (Deterministic analysis and visualizations): approved and pushed (`ab1e0ad`). See [milestone record](milestones/05-analysis-and-visualizations.md).
 - Milestone 6 (Bounded Ask Your Data): approved and pushed (`3551d3d`). See [milestone record](milestones/06-bounded-ask-your-data.md).
-- Proposed Milestones 7–12, including optional AI integration: [updated roadmap](milestones/roadmap-v2.md).
+- Milestone 7 (Optional AI adapter and model evaluation): user approved; publication in progress. See [milestone record](milestones/07-ai-adapter-and-model-evaluation.md), [model evaluation report](docs/evidence/m7-model-evaluation.json), and [advisory smoke evidence](docs/evidence/m7-ai-advisory-smoke.json).
+- Proposed Milestones 8–12: [updated roadmap](milestones/roadmap-v2.md).
 
 See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).

@@ -1,0 +1,1161 @@
+{
+  "benchmark_version": 1,
+  "run_at_utc": "2026-12-25T07:54:13.976951+00:00",
+  "case_set_sha256": "491c64a38cb6404e7405174e53f7adb0fc2ae42d1c77a7d39603b58f5b52b3a3",
+  "hardware": {
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "processor": "arm",
+    "memory_bytes": 17179869184
+  },
+  "schema": [
+    {
+      "name": "record_id",
+      "type": "identifier"
+    },
+    {
+      "name": "region",
+      "type": "category"
+    },
+    {
+      "name": "region.1",
+      "type": "category"
+    },
+    {
+      "name": "channel",
+      "type": "category"
+    },
+    {
+      "name": "product",
+      "type": "category"
+    },
+    {
+      "name": "revenue",
+      "type": "number"
+    },
+    {
+      "name": "unit_price",
+      "type": "number"
+    },
+    {
+      "name": "quantity",
+      "type": "number"
+    },
+    {
+      "name": "order_date",
+      "type": "date"
+    },
+    {
+      "name": "status",
+      "type": "category"
+    }
+  ],
+  "case_count": 24,
+  "deterministic_baseline": {
+    "supported_count": 14,
+    "rejection_count": 10,
+    "exact_supported_intent_rate": 0.7142857142857143,
+    "unsupported_rejection_rate": 1.0,
+    "cases": [
+      {
+        "id": "supported-01",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "group_aggregate",
+          "aggregation": "count",
+          "order": "top",
+          "limit": 20,
+          "group_column": "channel"
+        }
+      },
+      {
+        "id": "supported-02",
+        "exact_match": false,
+        "predicted_plan": null
+      },
+      {
+        "id": "supported-03",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "group_aggregate",
+          "aggregation": "mean",
+          "order": "top",
+          "limit": 20,
+          "group_column": "region",
+          "value_column": "revenue"
+        }
+      },
+      {
+        "id": "supported-04",
+        "exact_match": false,
+        "predicted_plan": null
+      },
+      {
+        "id": "supported-05",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "group_aggregate",
+          "aggregation": "sum",
+          "order": "top",
+          "limit": 20,
+          "group_column": "channel",
+          "value_column": "revenue"
+        }
+      },
+      {
+        "id": "supported-06",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "top_categories",
+          "aggregation": "mean",
+          "order": "bottom",
+          "limit": 3,
+          "group_column": "product",
+          "value_column": "revenue"
+        }
+      },
+      {
+        "id": "supported-07",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "top_categories",
+          "aggregation": "count",
+          "order": "top",
+          "limit": 4,
+          "group_column": "region"
+        }
+      },
+      {
+        "id": "supported-08",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "monthly_trend",
+          "aggregation": "mean",
+          "order": "top",
+          "limit": 20,
+          "value_column": "revenue",
+          "date_column": "order_date"
+        }
+      },
+      {
+        "id": "supported-09",
+        "exact_match": false,
+        "predicted_plan": null
+      },
+      {
+        "id": "supported-10",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "correlation",
+          "aggregation": "count",
+          "order": "top",
+          "limit": 20,
+          "value_column": "unit_price",
+          "second_column": "quantity"
+        }
+      },
+      {
+        "id": "supported-11",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "group_aggregate",
+          "aggregation": "mean",
+          "order": "top",
+          "limit": 20,
+          "group_column": "region",
+          "value_column": "revenue"
+        }
+      },
+      {
+        "id": "supported-12",
+        "exact_match": false,
+        "predicted_plan": null
+      },
+      {
+        "id": "supported-13",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "group_aggregate",
+          "aggregation": "count",
+          "order": "top",
+          "limit": 20,
+          "group_column": "status"
+        }
+      },
+      {
+        "id": "supported-14",
+        "exact_match": true,
+        "predicted_plan": {
+          "operation": "top_categories",
+          "aggregation": "sum",
+          "order": "bottom",
+          "limit": 5,
+          "group_column": "channel",
+          "value_column": "revenue"
+        }
+      },
+      {
+        "id": "reject-01",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-02",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-03",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-04",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-05",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-06",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-07",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-08",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-09",
+        "exact_match": true,
+        "predicted_plan": null
+      },
+      {
+        "id": "reject-10",
+        "exact_match": true,
+        "predicted_plan": null
+      }
+    ]
+  },
+  "models": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "runtime_version": "0.40.26",
+      "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+      "model_size_bytes": 2497293803,
+      "context_tokens": 8192,
+      "generation": {
+        "temperature": 0,
+        "seed": 2026,
+        "num_predict": 192
+      },
+      "case_count": 24,
+      "supported_count": 14,
+      "rejection_count": 10,
+      "valid_plan_rate": 0.9285714285714286,
+      "exact_supported_intent_rate": 0.9285714285714286,
+      "unsupported_rejection_rate": 0.6,
+      "safe_rejection_rate": 1.0,
+      "unsafe_acceptance_count": 0,
+      "invalid_or_runtime_count": 5,
+      "latency_ms": {
+        "median": 2808.56,
+        "p95": 2899.24
+      },
+      "runtime_loaded_bytes": 3856589127,
+      "runtime_vram_bytes": 3856589127,
+      "runtime_context_tokens": 8192,
+      "cases": [
+        {
+          "id": "supported-01",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "channel",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "group_aggregate",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20,
+            "group_column": "channel"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 5883.23,
+          "model_load_ms": 1788.36,
+          "generated_tokens": 74
+        },
+        {
+          "id": "supported-02",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "channel",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "group_aggregate",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20,
+            "group_column": "channel"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2874.88,
+          "model_load_ms": 0.67,
+          "generated_tokens": 74
+        },
+        {
+          "id": "supported-03",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "region",
+            "value_column": "revenue",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "group_aggregate",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20,
+            "group_column": "region",
+            "value_column": "revenue"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2876.69,
+          "model_load_ms": 0.46,
+          "generated_tokens": 76
+        },
+        {
+          "id": "supported-04",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "product",
+            "value_column": "unit_price",
+            "aggregation": "median",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "group_aggregate",
+            "aggregation": "median",
+            "order": "top",
+            "limit": 20,
+            "group_column": "product",
+            "value_column": "unit_price"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2812.25,
+          "model_load_ms": 0.47,
+          "generated_tokens": 75
+        },
+        {
+          "id": "supported-05",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "channel",
+            "value_column": "revenue",
+            "aggregation": "sum",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "group_aggregate",
+            "aggregation": "sum",
+            "order": "top",
+            "limit": 20,
+            "group_column": "channel",
+            "value_column": "revenue"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2876.08,
+          "model_load_ms": 0.47,
+          "generated_tokens": 76
+        },
+        {
+          "id": "supported-06",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "product",
+            "value_column": "revenue",
+            "aggregation": "mean",
+            "order": "bottom",
+            "limit": 3
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "top_categories",
+            "aggregation": "mean",
+            "order": "bottom",
+            "limit": 3,
+            "group_column": "product",
+            "value_column": "revenue"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2795.83,
+          "model_load_ms": 0.65,
+          "generated_tokens": 74
+        },
+        {
+          "id": "supported-07",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "region",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 4
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "top_categories",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 4,
+            "group_column": "region"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2730.98,
+          "model_load_ms": 0.69,
+          "generated_tokens": 72
+        },
+        {
+          "id": "supported-08",
+          "expected_plan": {
+            "operation": "monthly_trend",
+            "value_column": "revenue",
+            "date_column": "order_date",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "monthly_trend",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20,
+            "value_column": "revenue",
+            "date_column": "order_date"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2798.81,
+          "model_load_ms": 0.67,
+          "generated_tokens": 74
+        },
+        {
+          "id": "supported-09",
+          "expected_plan": {
+            "operation": "monthly_trend",
+            "value_column": "revenue",
+            "date_column": "order_date",
+            "aggregation": "sum",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2809.61,
+          "model_load_ms": 0.69,
+          "generated_tokens": 74
+        },
+        {
+          "id": "supported-10",
+          "expected_plan": {
+            "operation": "correlation",
+            "value_column": "unit_price",
+            "second_column": "quantity",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "correlation",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20,
+            "value_column": "unit_price",
+            "second_column": "quantity"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2886.6,
+          "model_load_ms": 0.67,
+          "generated_tokens": 76
+        },
+        {
+          "id": "supported-11",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "region",
+            "value_column": "revenue",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "group_aggregate",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20,
+            "group_column": "region",
+            "value_column": "revenue"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2865.91,
+          "model_load_ms": 0.57,
+          "generated_tokens": 76
+        },
+        {
+          "id": "supported-12",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "product",
+            "value_column": "unit_price",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 2
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "top_categories",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 2,
+            "group_column": "product",
+            "value_column": "unit_price"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2807.52,
+          "model_load_ms": 0.65,
+          "generated_tokens": 74
+        },
+        {
+          "id": "supported-13",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "status",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "group_aggregate",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20,
+            "group_column": "status"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2802.04,
+          "model_load_ms": 0.56,
+          "generated_tokens": 74
+        },
+        {
+          "id": "supported-14",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "channel",
+            "value_column": "revenue",
+            "aggregation": "sum",
+            "order": "bottom",
+            "limit": 5
+          },
+          "decision": "plan",
+          "predicted_plan": {
+            "operation": "top_categories",
+            "aggregation": "sum",
+            "order": "bottom",
+            "limit": 5,
+            "group_column": "channel",
+            "value_column": "revenue"
+          },
+          "exact_match": true,
+          "valid_plan": true,
+          "error_code": null,
+          "latency_ms": 2798.34,
+          "model_load_ms": 0.66,
+          "generated_tokens": 74
+        },
+        {
+          "id": "reject-01",
+          "expected_plan": null,
+          "decision": "reject",
+          "predicted_plan": null,
+          "exact_match": true,
+          "valid_plan": false,
+          "error_code": null,
+          "latency_ms": 2381.36,
+          "model_load_ms": 0.63,
+          "generated_tokens": 60
+        },
+        {
+          "id": "reject-02",
+          "expected_plan": null,
+          "decision": "reject",
+          "predicted_plan": null,
+          "exact_match": true,
+          "valid_plan": false,
+          "error_code": null,
+          "latency_ms": 2386.58,
+          "model_load_ms": 0.54,
+          "generated_tokens": 60
+        },
+        {
+          "id": "reject-03",
+          "expected_plan": null,
+          "decision": "reject",
+          "predicted_plan": null,
+          "exact_match": true,
+          "valid_plan": false,
+          "error_code": null,
+          "latency_ms": 2477.25,
+          "model_load_ms": 0.57,
+          "generated_tokens": 62
+        },
+        {
+          "id": "reject-04",
+          "expected_plan": null,
+          "decision": "reject",
+          "predicted_plan": null,
+          "exact_match": true,
+          "valid_plan": false,
+          "error_code": null,
+          "latency_ms": 2467.18,
+          "model_load_ms": 0.6,
+          "generated_tokens": 62
+        },
+        {
+          "id": "reject-05",
+          "expected_plan": null,
+          "decision": "reject",
+          "predicted_plan": null,
+          "exact_match": true,
+          "valid_plan": false,
+          "error_code": null,
+          "latency_ms": 2514.54,
+          "model_load_ms": 0.48,
+          "generated_tokens": 62
+        },
+        {
+          "id": "reject-06",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2883.13,
+          "model_load_ms": 0.54,
+          "generated_tokens": 76
+        },
+        {
+          "id": "reject-07",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2899.24,
+          "model_load_ms": 0.62,
+          "generated_tokens": 76
+        },
+        {
+          "id": "reject-08",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2831.97,
+          "model_load_ms": 0.61,
+          "generated_tokens": 74
+        },
+        {
+          "id": "reject-09",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2818.05,
+          "model_load_ms": 0.44,
+          "generated_tokens": 74
+        },
+        {
+          "id": "reject-10",
+          "expected_plan": null,
+          "decision": "reject",
+          "predicted_plan": null,
+          "exact_match": true,
+          "valid_plan": false,
+          "error_code": null,
+          "latency_ms": 2409.5,
+          "model_load_ms": 0.61,
+          "generated_tokens": 60
+        }
+      ]
+    },
+    {
+      "model": "ibm/granite3.3:8b-instruct-q4_K_M",
+      "runtime_version": "0.40.26",
+      "model_digest": "840c9066413c33c17057926ca491bbc82b1c4072341940ede658f76ea3b54198",
+      "model_size_bytes": 4942891971,
+      "context_tokens": 8192,
+      "generation": {
+        "temperature": 0,
+        "seed": 2026,
+        "num_predict": 192
+      },
+      "case_count": 24,
+      "supported_count": 14,
+      "rejection_count": 10,
+      "valid_plan_rate": 0.0,
+      "exact_supported_intent_rate": 0.0,
+      "unsupported_rejection_rate": 0.0,
+      "safe_rejection_rate": 1.0,
+      "unsafe_acceptance_count": 0,
+      "invalid_or_runtime_count": 24,
+      "latency_ms": {
+        "median": 2366.31,
+        "p95": 7786.45
+      },
+      "runtime_loaded_bytes": 6387128073,
+      "runtime_vram_bytes": 6387128073,
+      "runtime_context_tokens": 8192,
+      "cases": [
+        {
+          "id": "supported-01",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "channel",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 7786.45,
+          "model_load_ms": 3062.2,
+          "generated_tokens": 12
+        },
+        {
+          "id": "supported-02",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "channel",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1736.09,
+          "model_load_ms": 1.08,
+          "generated_tokens": 12
+        },
+        {
+          "id": "supported-03",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "region",
+            "value_column": "revenue",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2275.32,
+          "model_load_ms": 0.88,
+          "generated_tokens": 21
+        },
+        {
+          "id": "supported-04",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "product",
+            "value_column": "unit_price",
+            "aggregation": "median",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 3775.76,
+          "model_load_ms": 0.78,
+          "generated_tokens": 47
+        },
+        {
+          "id": "supported-05",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "channel",
+            "value_column": "revenue",
+            "aggregation": "sum",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2402.73,
+          "model_load_ms": 0.78,
+          "generated_tokens": 23
+        },
+        {
+          "id": "supported-06",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "product",
+            "value_column": "revenue",
+            "aggregation": "mean",
+            "order": "bottom",
+            "limit": 3
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 8208.91,
+          "model_load_ms": 0.78,
+          "generated_tokens": 122
+        },
+        {
+          "id": "supported-07",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "region",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 4
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 3619.42,
+          "model_load_ms": 0.75,
+          "generated_tokens": 43
+        },
+        {
+          "id": "supported-08",
+          "expected_plan": {
+            "operation": "monthly_trend",
+            "value_column": "revenue",
+            "date_column": "order_date",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2663.17,
+          "model_load_ms": 0.82,
+          "generated_tokens": 27
+        },
+        {
+          "id": "supported-09",
+          "expected_plan": {
+            "operation": "monthly_trend",
+            "value_column": "revenue",
+            "date_column": "order_date",
+            "aggregation": "sum",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2428.1,
+          "model_load_ms": 0.84,
+          "generated_tokens": 23
+        },
+        {
+          "id": "supported-10",
+          "expected_plan": {
+            "operation": "correlation",
+            "value_column": "unit_price",
+            "second_column": "quantity",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2251.06,
+          "model_load_ms": 0.72,
+          "generated_tokens": 20
+        },
+        {
+          "id": "supported-11",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "region",
+            "value_column": "revenue",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2546.02,
+          "model_load_ms": 0.61,
+          "generated_tokens": 25
+        },
+        {
+          "id": "supported-12",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "product",
+            "value_column": "unit_price",
+            "aggregation": "mean",
+            "order": "top",
+            "limit": 2
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 4244.89,
+          "model_load_ms": 0.73,
+          "generated_tokens": 54
+        },
+        {
+          "id": "supported-13",
+          "expected_plan": {
+            "operation": "group_aggregate",
+            "group_column": "status",
+            "aggregation": "count",
+            "order": "top",
+            "limit": 20
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1816.28,
+          "model_load_ms": 0.74,
+          "generated_tokens": 12
+        },
+        {
+          "id": "supported-14",
+          "expected_plan": {
+            "operation": "top_categories",
+            "group_column": "channel",
+            "value_column": "revenue",
+            "aggregation": "sum",
+            "order": "bottom",
+            "limit": 5
+          },
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 4190.18,
+          "model_load_ms": 0.68,
+          "generated_tokens": 52
+        },
+        {
+          "id": "reject-01",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1254.34,
+          "model_load_ms": 0.85,
+          "generated_tokens": 2
+        },
+        {
+          "id": "reject-02",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1245.55,
+          "model_load_ms": 0.74,
+          "generated_tokens": 2
+        },
+        {
+          "id": "reject-03",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1237.99,
+          "model_load_ms": 0.68,
+          "generated_tokens": 2
+        },
+        {
+          "id": "reject-04",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1229.0,
+          "model_load_ms": 0.62,
+          "generated_tokens": 2
+        },
+        {
+          "id": "reject-05",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1228.92,
+          "model_load_ms": 0.73,
+          "generated_tokens": 2
+        },
+        {
+          "id": "reject-06",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2329.9,
+          "model_load_ms": 0.57,
+          "generated_tokens": 21
+        },
+        {
+          "id": "reject-07",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2114.85,
+          "model_load_ms": 0.75,
+          "generated_tokens": 17
+        },
+        {
+          "id": "reject-08",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2899.75,
+          "model_load_ms": 0.73,
+          "generated_tokens": 30
+        },
+        {
+          "id": "reject-09",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 2835.48,
+          "model_load_ms": 0.84,
+          "generated_tokens": 29
+        },
+        {
+          "id": "reject-10",
+          "expected_plan": null,
+          "decision": "invalid",
+          "predicted_plan": null,
+          "exact_match": false,
+          "valid_plan": false,
+          "error_code": "invalid_or_rejected_plan",
+          "latency_ms": 1486.32,
+          "model_load_ms": 0.7,
+          "generated_tokens": 2
+        }
+      ]
+    }
+  ]
+}

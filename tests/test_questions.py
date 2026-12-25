@@ -208,3 +208,21 @@ def test_ui_answers_and_rejects_without_changing_data():
     assert app.session_state["insightiq_working_dataframe"].equals(before)
     next(button for button in app.button if button.label == "Clear dataset").click().run()
     assert "insightiq_question_text" not in app.session_state
+
+
+def test_optional_local_ai_is_visible_but_disabled_by_default(monkeypatch):
+    monkeypatch.setenv("INSIGHTIQ_AI_MODEL", "qwen3:4b-instruct-2507-q4_K_M")
+
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    app.get("file_uploader")[0].upload(
+        "question.csv", b"region,revenue\nEast,10\nWest,20\n", "text/csv"
+    ).run()
+    app.button[0].click().run()
+
+    toggle = next(
+        checkbox
+        for checkbox in app.checkbox
+        if checkbox.label == "Enable optional local AI for explanations and cleaning guidance"
+    )
+    assert toggle.value is False
+    assert not app.exception
