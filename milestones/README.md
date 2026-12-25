@@ -22,9 +22,10 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 05 | Deterministic analysis and visualizations | Approved and pushed (`ab1e0ad`) | [05-analysis-and-visualizations.md](05-analysis-and-visualizations.md) |
 | 06 | Bounded Ask Your Data | Approved and pushed (`3551d3d`) | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
 | 07 | Optional AI adapter and model evaluation | Approved and pushed (`5cb59fa`) | [07-ai-adapter-and-model-evaluation.md](07-ai-adapter-and-model-evaluation.md) |
+| 08 | Dashboard UI/UX and themes | Implementation complete, awaiting user review | [08-dashboard-ui-ux.md](08-dashboard-ui-ux.md) |
 
 ## Proposed roadmap
 
-Milestones 5–12 follow the user-approved [Updated Roadmap](roadmap-v2.md). Milestone 7 evaluates local model assistance after the deterministic question contract; current work is tracked in its [milestone record](07-ai-adapter-and-model-evaluation.md).
+Milestones 5–13 follow the user-approved [Updated Roadmap](roadmap-v2.md). Milestone 7 evaluates local model assistance after the deterministic question contract; current work is tracked in its [milestone record](07-ai-adapter-and-model-evaluation.md).
 
 Update this index whenever milestone status changes. Supporting requirements, architecture, test strategy, and risk documents currently live in `docs/` and are linked from milestone records. The milestone record is authoritative for progress and approval status.

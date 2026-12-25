@@ -150,3 +150,36 @@ def test_eda_ui_renders_charts_and_allows_original_source_selection() -> None:
     app.run()
     assert not app.exception
     assert app.session_state["insightiq_analysis_version"] == "Uploaded original"
+
+
+def test_theme_choices_and_dashboard_sections_are_available() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    appearance = next(item for item in app.selectbox if item.label == "Appearance")
+    assert appearance.value == "System"
+    assert appearance.options == ["System", "Light", "Dark"]
+
+    app.get("file_uploader")[0].upload("theme.csv", b"amount,group\n3,A\n5,B\n", "text/csv").run()
+    app.button[0].click().run()
+    assert not app.exception
+    assert [
+        tab.label for tab in app.get("tab") if tab.label in {"Overview", "Explore", "Ask", "Clean"}
+    ] == [
+        "Overview",
+        "Explore",
+        "Ask",
+        "Clean",
+    ]
+
+    appearance = next(item for item in app.selectbox if item.label == "Appearance")
+    appearance.select("Dark").run()
+    assert app.session_state["insightiq_theme"] == "Dark"
+    assert not app.exception
+
+
+def test_chart_palette_respects_explicit_and_system_theme() -> None:
+    from insightiq.app import DARK_PALETTE, PALETTE, _select_chart_palette
+
+    assert _select_chart_palette("Light", "dark") == PALETTE
+    assert _select_chart_palette("Dark", "light") == DARK_PALETTE
+    assert _select_chart_palette("System", "dark") == DARK_PALETTE
+    assert _select_chart_palette("System", "light") == PALETTE

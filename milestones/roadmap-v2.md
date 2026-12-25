@@ -56,7 +56,21 @@
 
 **Deliverables:** Evaluation report, model decision, optional adapter, prompt/context policy, consent/configuration UI if any external provider is later enabled, and safety/evaluation tests.
 
-### Milestone 8 — Deterministic insights
+### Milestone 8 — Dashboard UI/UX and themes
+
+**Objective:** Replace the long default dashboard presentation with a clear, responsive interface that supports both first-time and experienced users.
+
+**Work:** Organize the existing workflow into Overview, Explore, Ask, and Clean sections. Add Light, Dark, and System appearance choices. Keep chart styling consistent with explicit light and dark palettes. Preserve all analytical, AI opt-in, download, and cleaning controls.
+
+**Technical requirements:** Keep the analytical modules and session data contract unchanged. Use Streamlit-native navigation and controls, accessible contrast, responsive layout styling, and no new runtime dependency. Theme selection remains session-scoped.
+
+**Prerequisites:** Milestones 1–7 completed. Existing functionality and test fixtures serve as regression baselines.
+
+**Testing and acceptance:** Verify all section labels and theme options. Exercise existing upload, analysis, question, automated cleaning, manual cleaning, preview, approval, undo, and download tests. Load the project sample CSV and confirm sections and charts render without exceptions. Record any limits in browser-level visual verification.
+
+**Deliverables:** Refreshed dashboard UI, theme-aware chart palette, regression tests, and this milestone evidence record.
+
+### Milestone 9 — Deterministic insights
 
 **Objective:** Surface a small set of evidence-backed findings proactively.
 
@@ -70,7 +84,7 @@
 
 **Deliverables:** Insights module and UI, documented rule set, evidence examples, and tests.
 
-### Milestone 9 — Session report and exports
+### Milestone 10 — Session report and exports
 
 **Objective:** Produce a downloadable summary of the current session’s selected dataset version and results.
 
@@ -78,13 +92,13 @@
 
 **Technical requirements:** Build reports from structured deterministic results; avoid unintended raw records and secrets; do not persist generated artifacts.
 
-**Prerequisites:** Milestones 5 and 8 approved; cleaning history and dataset version semantics stable.
+**Prerequisites:** Milestones 5 and 9 approved; cleaning history and dataset version semantics stable.
 
 **Testing and acceptance:** Report calculations match the UI, missing sections render cleanly, download is valid, and reset clears application-owned report state.
 
 **Deliverables:** Report builder, export UI, sample report, and content/download tests.
 
-### Milestone 10 — End-to-end verification and release review
+### Milestone 11 — End-to-end verification and release review
 
 **Objective:** Resolve release-blocking correctness, security, privacy, performance, and usability issues.
 
@@ -98,7 +112,7 @@
 
 **Deliverables:** Test/review report, issues and resolutions, performance evidence, and release checklist.
 
-### Milestone 11 — Documentation and deployment
+### Milestone 12 — Documentation and deployment
 
 **Objective:** Make the verified product installable and demonstrable.
 
@@ -106,13 +120,13 @@
 
 **Technical requirements:** Keep secrets outside the repository. Verify host session isolation, temporary storage, resource limits, outbound network behavior, and privacy terms. Document host-side limits accurately.
 
-**Prerequisites:** Milestone 10 approved; selected host and AI deployment mode reviewed.
+**Prerequisites:** Milestone 11 approved; selected host and AI deployment mode reviewed.
 
 **Testing and acceptance:** Clean setup succeeds; live representative workflow works; documented privacy, AI, and performance behavior matches observation.
 
 **Deliverables:** Release documentation, deployed demo or explicit deployment blocker, sample artifacts, and Ship evidence.
 
-### Milestone 12 — Checks and competition evidence automation
+### Milestone 13 — Checks and competition evidence automation
 
 **Objective:** Make routine quality checks repeatable and maintain truthful evidence across the eight competition stages.
 
