@@ -1,6 +1,6 @@
 # Milestone 09 — Deterministic insights
 
-**Status:** Implemented, verified, and approved. Commit and push are in progress.
+**Status:** Implemented, verified, approved, and published to `origin/main`.
 
 ## Objective
 
@@ -76,7 +76,7 @@ Milestone 09 will not use a language model to write, rewrite, or augment insight
 
 ## Review outcome
 
-User approval received. The local implementation and verification are complete. The approved deliverables are being committed and published to the configured GitHub remote.
+User approval received. The implementation commit `22b2e27` was pushed to `origin/main`, and Git confirmed the remote branch advanced from `0d37d67` to `22b2e27`.
 
 ## Progress and verification
 
@@ -101,4 +101,4 @@ User approval received. The local implementation and verification are complete. 
 - [x] Project-local uv lock check passes.
 - [x] Manual narrow-width browser review at 390 × 844 passed in Light and Dark themes. Expanded evidence colors follow the selected theme and sample evidence is formatted for readability.
 - [x] User review and approval received.
-- [ ] Commit and verified GitHub push in progress.
+- [x] Implementation commit `22b2e27` pushed to `origin/main`; Git confirmed the branch update.
