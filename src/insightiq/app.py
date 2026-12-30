@@ -36,6 +36,7 @@ from insightiq.ingestion.loader import (
     load_dataset,
     visible_worksheets,
 )
+from insightiq.insights.engine import INSIGHT_RULE_VERSION, generate_insights
 from insightiq.profiling.engine import profile_dataframe
 from insightiq.quality.engine import investigate_quality
 from insightiq.questions.engine import QuestionError, execute_question
@@ -109,6 +110,23 @@ def _show_dataframe(data: object, **kwargs: object) -> object:
     return st.dataframe(styled, **kwargs)
 
 
+def _format_insight_evidence(key: str, value: object) -> str:
+    """Format aggregate values for readers without changing stored evidence."""
+    if key.endswith("_share") and isinstance(value, (int, float, np.number)):
+        return f"{float(value):.1%}"
+    if key == "pearson_r" and isinstance(value, (int, float, np.number)):
+        return f"{float(value):.2f}"
+    if key == "peak_to_median_ratio" and isinstance(value, (int, float, np.number)):
+        return f"{float(value):.2f}×"
+    if key == "peak_month" and isinstance(value, str):
+        return pd.Timestamp(value).strftime("%B %Y")
+    if isinstance(value, (int, np.integer)) and not isinstance(value, (bool, np.bool_)):
+        return f"{int(value):,}"
+    if isinstance(value, (float, np.floating)) and np.isfinite(value):
+        return f"{float(value):,.0f}" if float(value).is_integer() else f"{float(value):,.2f}"
+    return str(value)
+
+
 def _render_theme_styles(theme: str) -> None:
     """Apply accessible application styling for the selected display theme."""
     light = """
@@ -167,6 +185,16 @@ def _render_theme_styles(theme: str) -> None:
         [data-testid="stSubheader"] {{ margin-top:.65rem; }}
         [data-testid="stDataFrame"] {{ border:1px solid var(--iq-border);
           border-radius:12px; overflow:hidden; }}
+        [data-testid="stExpander"] details {{
+          background:var(--iq-surface) !important; border:1px solid var(--iq-border) !important;
+          border-radius:12px; color:var(--iq-text) !important; }}
+        [data-testid="stExpander"] summary {{
+          background:var(--iq-surface) !important; color:var(--iq-text) !important;
+          border-radius:12px; }}
+        [data-testid="stExpander"] summary:hover {{
+          background:var(--iq-surface-soft) !important; }}
+        [data-testid="stExpander"] summary:focus-visible {{
+          outline:2px solid var(--iq-primary); outline-offset:2px; }}
         [data-testid="stTextInput"] input,
         [data-testid="stTextArea"] textarea,
         [data-testid="stSelectbox"] input {{
@@ -346,6 +374,75 @@ def main() -> None:
                 _show_dataframe(quality["findings"], width="stretch", hide_index=True)
             else:
                 st.success("No issues were detected by the current checks.")
+
+            st.subheader("Insights")
+            st.caption(
+                "Evidence-backed patterns in this dataset. These findings describe the data "
+                "and do not change it."
+            )
+            insight_source = st.radio(
+                "Show insights for",
+                ["Current version", "Uploaded original"],
+                horizontal=True,
+                key="insightiq_insight_version",
+            )
+            insight_version = "working" if insight_source == "Current version" else "original"
+            insight_frame = frame if insight_version == "working" else loaded.dataframe
+            insight_revision = revision if insight_version == "working" else 0
+            insight_cache_key = (
+                generation,
+                insight_version,
+                insight_revision,
+                INSIGHT_RULE_VERSION,
+            )
+            if insight_cache_key not in cache:
+                cache[insight_cache_key] = generate_insights(
+                    insight_frame,
+                    source_version=insight_source,
+                    source_revision=insight_revision,
+                )
+            insight_findings = cache[insight_cache_key]
+            if not insight_findings:
+                st.info(
+                    "No findings met the documented rules for this version. "
+                    "That does not mean the dataset has no issues."
+                )
+            else:
+                st.caption(
+                    f"{len(insight_findings)} finding"
+                    f"{'s' if len(insight_findings) != 1 else ''} · {insight_source}"
+                )
+                for finding in insight_findings:
+                    with st.container(border=True):
+                        st.markdown(f"**{finding.title}**")
+                        st.write(finding.summary)
+                        st.caption(
+                            "Columns · "
+                            + ", ".join(
+                                f"{position}: {column}"
+                                for position, column in zip(
+                                    finding.column_positions, finding.columns, strict=True
+                                )
+                            )
+                        )
+                        with st.expander("Evidence, method, and limitations"):
+                            evidence_frame = pd.DataFrame(
+                                [
+                                    {
+                                        "Measure": key.replace("_", " ").title(),
+                                        "Value": _format_insight_evidence(key, value),
+                                    }
+                                    for key, value in finding.evidence.items()
+                                ]
+                            )
+                            _show_dataframe(
+                                evidence_frame,
+                                width="stretch",
+                                hide_index=True,
+                            )
+                            st.caption(f"Method · {finding.method}")
+                            st.caption(f"Rule · {finding.threshold}")
+                            st.caption(f"Limitations · {finding.limitations}")
 
         with navigation[1]:
             st.subheader("Explore your data")

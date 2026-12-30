@@ -1,0 +1,54 @@
+{
+  "milestone": 9,
+  "verified_on": "2026-12-30",
+  "dataset": {
+    "path": "dataset/insightiq_sample.csv",
+    "bytes": 5520560,
+    "rows": 33191,
+    "columns": 14
+  },
+  "findings": [
+    {
+      "kind": "missingness",
+      "column_position": 1,
+      "column": "customer_id",
+      "missing_count": 1952,
+      "denominator_rows": 33191,
+      "share": 0.05881112349733361,
+      "independent_pandas_check": "passed"
+    },
+    {
+      "kind": "missingness",
+      "column_position": 9,
+      "column": "revenue",
+      "missing_count": 1144,
+      "denominator_rows": 33191,
+      "share": 0.03446717483655208,
+      "independent_pandas_check": "passed"
+    },
+    {
+      "kind": "outlier_candidate",
+      "column_position": 10,
+      "column": "discount_rate",
+      "candidate_count": 33,
+      "denominator_rows": 33191,
+      "finite_observation_count": 32629,
+      "independent_pandas_check": "passed"
+    },
+    {
+      "kind": "category_concentration",
+      "column_position": 12,
+      "column": "constant_source",
+      "leading_category": "constant",
+      "leading_category_count": 33191,
+      "denominator_non_missing": 33191,
+      "share": 1.0,
+      "independent_pandas_check": "passed"
+    }
+  ],
+  "absence_checks": {
+    "numeric_association_at_least_30_pairs_and_abs_r_at_least_0_70": "none found by independent pairwise Pandas calculation",
+    "monthly_peak_at_least_1_5_times_median_across_at_least_3_observed_months": "none found by independent UTC month-count calculation"
+  },
+  "scope": "Aggregated synthetic sample evidence only. No raw dataset rows are stored in this file."
+}

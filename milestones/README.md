@@ -23,6 +23,7 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 06 | Bounded Ask Your Data | Approved and pushed (`3551d3d`) | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
 | 07 | Optional AI adapter and model evaluation | Approved and pushed (`5cb59fa`) | [07-ai-adapter-and-model-evaluation.md](07-ai-adapter-and-model-evaluation.md) |
 | 08 | Dashboard UI/UX and themes | Approved and pushed (`0932c30`) | [08-dashboard-ui-ux.md](08-dashboard-ui-ux.md) |
+| 09 | Deterministic insights | Implemented and verified, awaiting user review | [09-deterministic-insights.md](09-deterministic-insights.md) |
 
 ## Proposed roadmap
 

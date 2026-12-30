@@ -1,6 +1,6 @@
 # InsightIQ first-release requirements
 
-Status: Milestone 1 planning baseline. This document defines the first release; later changes should be recorded as decisions rather than silently changing scope.
+Status: First-release planning baseline, updated with the Milestone 9 insight contract. Later changes should be recorded as decisions rather than silently changing scope.
 
 ## Product outcome
 
@@ -63,6 +63,7 @@ The first release targets an individual analyst, researcher, student, or busines
 - Analytical plans resolve to allow-listed operations and column references. No arbitrary Python, SQL, shell, or expression execution.
 - Each answer shows calculation, filters/grouping, values and relevant caveats. LLM may parse/rephrase only; deterministic code computes and validates results.
 - Automated insights use a documented bounded rule set. Each finding includes title, evidence, columns, method, implication phrased cautiously, and limitations. Correlation is not presented as causation.
+- Milestone 9 insight thresholds are fixed and visible in findings: missingness reports the two highest nonzero shares over total rows; Tukey outlier candidates require at least four finite numeric observations; Pearson associations require at least 30 paired finite values and |r| ≥ 0.70; category concentration requires at least 20 non-missing values and a leading share ≥ 80% while excluding identifier-like high-cardinality fields; monthly row volume requires at least three observed UTC months and a peak ≥ 1.5 times their median count. Each family returns at most two findings. The Overview can analyze the uploaded original or current working version. Model-generated insight claims are not used.
 
 ### Reports and exports
 

@@ -73,6 +73,92 @@ def test_correlations_handle_constant_columns_and_duplicate_labels_by_position()
     assert constant_pair["paired_count"] == 3
 
 
+def test_vectorized_correlations_match_pandas_for_pairwise_missing_and_non_finite_values() -> None:
+    frame = pd.DataFrame(
+        {
+            "left": [1.0, 2.0, 3.0, 4.0, np.inf, None],
+            "right": [2.0, None, 5.0, 8.0, 9.0, 10.0],
+            "reverse": [10.0, 8.0, None, 4.0, 2.0, 1.0],
+        }
+    )
+    for result in numeric_correlations(frame, [0, 1, 2]):
+        pair = frame.iloc[:, [result["left_position"], result["right_position"]]]
+        pair = pair.replace([np.inf, -np.inf], np.nan).dropna()
+        expected = (
+            pair.iloc[:, 0].corr(pair.iloc[:, 1])
+            if len(pair) >= 3 and pair.iloc[:, 0].nunique() > 1 and pair.iloc[:, 1].nunique() > 1
+            else None
+        )
+        assert result["paired_count"] == len(pair)
+        if expected is None:
+            assert result["pearson_r"] is None
+        else:
+            assert result["pearson_r"] == pytest.approx(expected)
+
+
+def test_correlation_threshold_and_limit_keep_strongest_pairs_in_stable_order() -> None:
+    values = np.arange(40, dtype=float)
+    frame = pd.DataFrame(
+        {
+            "x": values,
+            "y": values * 2,
+            "z": values * -3,
+            "weak": np.random.default_rng(4).normal(size=40),
+        }
+    )
+    result = numeric_correlations(
+        frame, [0, 1, 2, 3], min_pairs=30, min_abs_correlation=0.70, limit=2
+    )
+    assert [(item["left_position"], item["right_position"]) for item in result] == [(0, 1), (0, 2)]
+    assert all(item["paired_count"] == 40 for item in result)
+
+
+def test_limited_correlations_work_across_column_blocks() -> None:
+    values = np.arange(90, dtype=float)
+    frame = pd.DataFrame({f"measure_{position}": values * (position + 1) for position in range(70)})
+    results = numeric_correlations(
+        frame, list(range(70)), min_pairs=30, min_abs_correlation=0.70, limit=2
+    )
+    assert [(item["left_position"], item["right_position"]) for item in results] == [(0, 1), (0, 2)]
+
+    rng = np.random.default_rng(2026)
+    independent = pd.DataFrame(rng.normal(size=(100, 70)))
+    signal = rng.normal(size=100)
+    independent.iloc[:, 32] = signal
+    independent.iloc[:, 69] = signal * 2
+    cross_block = numeric_correlations(
+        independent,
+        list(range(70)),
+        min_pairs=30,
+        min_abs_correlation=0.70,
+        limit=2,
+    )
+    assert [(item["left_position"], item["right_position"]) for item in cross_block] == [(32, 69)]
+
+
+def test_correlations_support_empty_frames_and_nullable_numeric_columns() -> None:
+    empty = pd.DataFrame({"left": pd.Series(dtype="float64"), "right": pd.Series(dtype="float64")})
+    results = numeric_correlations(empty, [0, 1])
+    assert results == [
+        {
+            "left_position": 0,
+            "left_column": "left",
+            "right_position": 1,
+            "right_column": "right",
+            "paired_count": 0,
+            "pearson_r": None,
+            "method": "Pearson correlation; descriptive association only",
+        }
+    ]
+    nullable = pd.DataFrame(
+        {
+            "left": pd.Series([1, 2, 3, 4], dtype="Int64"),
+            "right": pd.Series([2, 4, 6, 8], dtype="Int64"),
+        }
+    )
+    assert numeric_correlations(nullable, [0, 1])[0]["pearson_r"] == pytest.approx(1.0)
+
+
 def test_category_summary_counts_missing_and_groups_chart_tail() -> None:
     frame = pd.DataFrame({"group": ["A", "A", "B", "C", None], "value": [2.0, 4.0, 10.0, 8.0, 5.0]})
     result = category_summary(frame, 0, 1, limit=2)

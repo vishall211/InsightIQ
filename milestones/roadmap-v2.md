@@ -1,6 +1,6 @@
 # InsightIQ Updated Roadmap
 
-**Status:** Roadmap approved by user. Milestones 1–8 are approved and pushed. Milestone 9 is next and needs its own scope and acceptance review before implementation.
+**Status:** Roadmap approved by user. Milestones 1–8 are approved and pushed. Milestone 9 is implemented and automated checks passed. It awaits user review before publication.
 
 ## Product and AI boundaries
 
@@ -76,7 +76,7 @@
 
 **Work:** Implement bounded checks for notable distributions, missingness, associations, and time behavior where data supports them.
 
-**Technical requirements:** Findings derive from Milestone 5 calculations. Keep any AI wording advisory and anchored to a structured finding; never infer causation from correlation.
+**Technical requirements:** Findings derive from Milestone 5 calculations. Milestone 9 uses deterministic wording. If AI wording is added in a later change, keep it advisory and anchored to a structured finding. Never infer causation from correlation.
 
 **Prerequisites:** Milestone 5 approved; Milestone 7 can be complete with AI disabled if model evaluation does not justify integration.
 

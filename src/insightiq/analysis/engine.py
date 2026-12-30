@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from itertools import combinations
 from typing import Any
 
 import numpy as np
@@ -11,6 +10,9 @@ import pandas as pd
 
 class AnalysisError(ValueError):
     """Raised when an analysis request is unsuitable for the selected data."""
+
+
+CORRELATION_COLUMN_BLOCK_SIZE = 32
 
 
 def _series(frame: pd.DataFrame, position: int) -> pd.Series:
@@ -72,36 +74,198 @@ def missingness_summary(frame: pd.DataFrame) -> list[dict[str, Any]]:
     return results
 
 
-def numeric_correlations(frame: pd.DataFrame, positions: list[int]) -> list[dict[str, Any]]:
-    """Return Pearson correlations for pairs with >=3 paired finite observations."""
+def numeric_correlations(
+    frame: pd.DataFrame,
+    positions: list[int],
+    *,
+    min_pairs: int = 3,
+    min_abs_correlation: float | None = None,
+    limit: int | None = None,
+) -> list[dict[str, Any]]:
+    """Return Pearson correlations using vectorized pairwise finite-value math.
+
+    Optional thresholds and a result limit let discovery callers avoid building
+    a result record for every pair. The default preserves the public all-pairs
+    behavior used by the manual comparison view.
+    """
     if len(set(positions)) != len(positions):
         raise AnalysisError("Select each numeric column only once.")
-    columns = []
+    if min_pairs < 2:
+        raise AnalysisError("Correlation requires at least two paired values.")
+    if min_abs_correlation is not None and not 0 <= min_abs_correlation <= 1:
+        raise AnalysisError("Minimum absolute correlation must be between zero and one.")
+    if limit is not None and limit < 1:
+        raise AnalysisError("Correlation result limit must be at least one.")
+
+    columns: list[tuple[int, str]] = []
+    arrays: list[np.ndarray] = []
     for position in positions:
         series = _series(frame, position)
         if not pd.api.types.is_numeric_dtype(series.dtype) or pd.api.types.is_bool_dtype(
             series.dtype
         ):
             raise AnalysisError("Correlation requires numeric columns.")
-        columns.append((position, str(frame.columns[position]), _finite_numeric(series)[0]))
+        columns.append((position, str(frame.columns[position])))
+        arrays.append(
+            pd.to_numeric(series, errors="coerce").to_numpy(dtype="float64", na_value=np.nan)
+        )
+
+    if len(columns) < 2:
+        return []
+    matrix = np.column_stack(arrays)
+    valid = np.isfinite(matrix)
+    frame_positions = np.fromiter((item[0] for item in columns), dtype="int64")
+    scales = (
+        np.max(np.where(valid, np.abs(matrix), 0.0), axis=0)
+        if len(matrix)
+        else np.ones(len(columns), dtype="float64")
+    )
+    scales[scales == 0] = 1.0
+    normalized = np.where(valid, matrix / scales, 0.0)
+    valid_float = valid.astype("float64")
+    sum_squares = normalized**2
+
     results = []
-    for left, right in combinations(columns, 2):
-        paired = pd.concat([left[2].rename("left"), right[2].rename("right")], axis=1).dropna()
-        has_variation = (
-            len(paired) >= 3 and paired["left"].nunique() > 1 and paired["right"].nunique() > 1
+    for block_start in range(0, len(columns), CORRELATION_COLUMN_BLOCK_SIZE):
+        block_end = min(block_start + CORRELATION_COLUMN_BLOCK_SIZE, len(columns))
+        values_left = normalized[:, block_start:block_end]
+        valid_left = valid_float[:, block_start:block_end]
+        squares_left = sum_squares[:, block_start:block_end]
+        counts = valid_left.T @ valid_float
+        sum_left = values_left.T @ valid_float
+        sum_right = valid_left.T @ normalized
+        sum_products = values_left.T @ normalized
+        square_left = squares_left.T @ valid_float
+        square_right = valid_left.T @ sum_squares
+
+        if limit is not None and min_abs_correlation is not None:
+            covariance = sum_products - (sum_left * sum_right) / np.maximum(counts, 1.0)
+            variance_left = square_left - (sum_left**2) / np.maximum(counts, 1.0)
+            variance_right = square_right - (sum_right**2) / np.maximum(counts, 1.0)
+            left_tolerance = np.finfo("float64").eps * square_left
+            right_tolerance = np.finfo("float64").eps * square_right
+            valid_correlation = (
+                (counts >= min_pairs)
+                & (variance_left > left_tolerance)
+                & (variance_right > right_tolerance)
+            )
+            denominator = np.sqrt(np.maximum(variance_left * variance_right, 0.0))
+            correlations = np.divide(
+                covariance,
+                denominator,
+                out=np.zeros_like(covariance),
+                where=valid_correlation & (denominator > 0),
+            )
+            correlations = np.clip(correlations, -1.0, 1.0)
+            left_indices = np.arange(block_start, block_end)[:, np.newaxis]
+            right_indices = np.arange(len(columns))[np.newaxis, :]
+            above_threshold = np.abs(correlations) >= min_abs_correlation
+            near_threshold = np.isclose(
+                np.abs(correlations), min_abs_correlation, rtol=1e-12, atol=1e-12
+            )
+            selected_rows, selected_columns = np.where(
+                (right_indices > left_indices)
+                & valid_correlation
+                & (above_threshold | near_threshold)
+            )
+            strengths = np.abs(correlations[selected_rows, selected_columns])
+            absolute_left_indices = selected_rows + block_start
+            left_positions = frame_positions[absolute_left_indices]
+            right_positions = frame_positions[selected_columns]
+            order = np.lexsort((right_positions, left_positions, -strengths))
+            for selected_index in order[:limit]:
+                left_index = int(absolute_left_indices[selected_index])
+                right_index = int(selected_columns[selected_index])
+                left = columns[left_index]
+                right = columns[right_index]
+                results.append(
+                    {
+                        "left_position": left[0],
+                        "left_column": left[1],
+                        "right_position": right[0],
+                        "right_column": right[1],
+                        "paired_count": int(counts[left_index - block_start, right_index]),
+                        "pearson_r": float(correlations[left_index - block_start, right_index]),
+                        "method": "Pearson correlation; descriptive association only",
+                    }
+                )
+            results.sort(
+                key=lambda item: (
+                    -abs(item["pearson_r"]),
+                    item["left_position"],
+                    item["right_position"],
+                )
+            )
+            results = results[:limit]
+            continue
+
+        for left_index in range(block_start, block_end):
+            local_left = left_index - block_start
+            for right_index in range(left_index + 1, len(columns)):
+                paired_count = int(counts[local_left, right_index])
+                value: float | None = None
+                if paired_count >= min_pairs:
+                    covariance = (
+                        sum_products[local_left, right_index]
+                        - sum_left[local_left, right_index]
+                        * sum_right[local_left, right_index]
+                        / paired_count
+                    )
+                    variance_left = (
+                        square_left[local_left, right_index]
+                        - sum_left[local_left, right_index] ** 2 / paired_count
+                    )
+                    variance_right = (
+                        square_right[local_left, right_index]
+                        - sum_right[local_left, right_index] ** 2 / paired_count
+                    )
+                    left_tolerance = np.finfo("float64").eps * square_left[local_left, right_index]
+                    right_tolerance = (
+                        np.finfo("float64").eps * square_right[local_left, right_index]
+                    )
+                    if variance_left > left_tolerance and variance_right > right_tolerance:
+                        correlation = covariance / np.sqrt(variance_left * variance_right)
+                        if np.isfinite(correlation):
+                            value = float(np.clip(correlation, -1.0, 1.0))
+
+                if min_abs_correlation is not None:
+                    if value is None or (
+                        abs(value) < min_abs_correlation
+                        and not np.isclose(abs(value), min_abs_correlation, rtol=1e-12, atol=1e-12)
+                    ):
+                        continue
+                left = columns[left_index]
+                right = columns[right_index]
+                results.append(
+                    {
+                        "left_position": left[0],
+                        "left_column": left[1],
+                        "right_position": right[0],
+                        "right_column": right[1],
+                        "paired_count": paired_count,
+                        "pearson_r": value,
+                        "method": "Pearson correlation; descriptive association only",
+                    }
+                )
+        if limit is not None and len(results) > limit:
+            results.sort(
+                key=lambda item: (
+                    -(abs(item["pearson_r"]) if item["pearson_r"] is not None else -1.0),
+                    item["left_position"],
+                    item["right_position"],
+                )
+            )
+            results = results[:limit]
+
+    if limit is not None:
+        results.sort(
+            key=lambda item: (
+                -(abs(item["pearson_r"]) if item["pearson_r"] is not None else -1.0),
+                item["left_position"],
+                item["right_position"],
+            )
         )
-        value = float(paired["left"].corr(paired["right"])) if has_variation else None
-        results.append(
-            {
-                "left_position": left[0],
-                "left_column": left[1],
-                "right_position": right[0],
-                "right_column": right[1],
-                "paired_count": int(len(paired)),
-                "pearson_r": value if value is not None and np.isfinite(value) else None,
-                "method": "Pearson correlation; descriptive association only",
-            }
-        )
+        results = results[:limit]
     return results
 
 

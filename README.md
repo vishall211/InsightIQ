@@ -2,7 +2,7 @@
 
 Where Data Meets Intelligence.
 
-InsightIQ is a session-based data analysis application. It accepts a CSV or Excel workbook, previews a selected dataset, profiles columns, and reports deterministic data-quality findings. The project is being built milestone by milestone; capabilities are documented only after implementation and verification.
+InsightIQ is a session-based data analysis application. It accepts a CSV or Excel workbook, previews a selected dataset, profiles columns, and reports deterministic data-quality findings and evidence-backed insights. The project is being built milestone by milestone; capabilities are documented only after implementation and verification.
 
 ## Run locally
 
@@ -24,6 +24,10 @@ Milestone 6 provides bounded, deterministic question patterns, including `count 
 
 To enable the optional fallback, install Ollama separately, pull the selected model with `ollama pull qwen3:4b-instruct-2507-q4_K_M`, start Ollama, then set `INSIGHTIQ_AI_MODEL=qwen3:4b-instruct-2507-q4_K_M` before launching InsightIQ. Without that setting, the app uses the M6 deterministic workflow only. Local inference adds model memory and latency requirements; it is not needed to run the app.
 
+## Automated insights
+
+The Overview generates a bounded list of deterministic findings for the uploaded original or current working version. Rules cover missingness, Tukey outlier candidates, strong Pearson associations, category concentration, and monthly record volume. Each finding shows evidence, method, threshold, and limitations. Findings are calculated in the active session, and no model writes or changes their wording. See [Milestone 9](milestones/09-deterministic-insights.md) for the rule contract and verification evidence.
+
 ## Project status
 
 - Milestone 1 (Understand and Plan): approved and pushed. See [milestone record](milestones/01-understand-and-plan.md).
@@ -33,6 +37,8 @@ To enable the optional fallback, install Ollama separately, pull the selected mo
 - Milestone 5 (Deterministic analysis and visualizations): approved and pushed (`ab1e0ad`). See [milestone record](milestones/05-analysis-and-visualizations.md).
 - Milestone 6 (Bounded Ask Your Data): approved and pushed (`3551d3d`). See [milestone record](milestones/06-bounded-ask-your-data.md).
 - Milestone 7 (Optional AI adapter and model evaluation): approved and pushed (`5cb59fa`). See [milestone record](milestones/07-ai-adapter-and-model-evaluation.md), [model evaluation report](docs/evidence/m7-model-evaluation.json), and [advisory smoke evidence](docs/evidence/m7-ai-advisory-smoke.json).
-- Proposed Milestones 8–12: [updated roadmap](milestones/roadmap-v2.md).
+- Milestone 8 (Dashboard UI/UX and themes): approved and pushed (0932c30). See [milestone record](milestones/08-dashboard-ui-ux.md).
+- Milestone 9 (Deterministic insights): implementation and automated verification are complete and awaiting user review. See [milestone record](milestones/09-deterministic-insights.md) and [sample evidence](docs/evidence/m9-sample-insights.json).
+- Proposed Milestones 10–13: [updated roadmap](milestones/roadmap-v2.md).
 
 See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).

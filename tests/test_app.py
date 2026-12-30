@@ -59,11 +59,19 @@ def test_cleaning_preview_approval_undo_preserve_original() -> None:
 
 
 def test_fill_missing_is_approved_on_working_copy_only() -> None:
+    from insightiq.app import DERIVED_CACHE_KEY, REVISION_KEY, UPLOAD_GENERATION_KEY
+    from insightiq.insights.engine import INSIGHT_RULE_VERSION
+
     app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
     content = b"amount,region\n1,East\n,West\n3,East\n"
     app.get("file_uploader")[0].upload("missing.csv", content, "text/csv").run()
     app.button[0].click().run()
     original = app.session_state["insightiq_dataset"].dataframe
+    generation = app.session_state[UPLOAD_GENERATION_KEY]
+    initial_key = (generation, "working", 0, INSIGHT_RULE_VERSION)
+    assert any(
+        item.kind == "missingness" for item in app.session_state[DERIVED_CACHE_KEY][initial_key]
+    )
 
     next(item for item in app.selectbox if item.label == "Cleaning operation").select(
         "Fill missing values"
@@ -77,6 +85,12 @@ def test_fill_missing_is_approved_on_working_copy_only() -> None:
     next(button for button in app.button if button.label == "Approve and apply").click().run()
     assert app.session_state["insightiq_working_dataframe"].iloc[1, 0] == 2
     assert pd.isna(original.iloc[1, 0])
+    revised_key = (generation, "working", 1, INSIGHT_RULE_VERSION)
+    assert app.session_state[REVISION_KEY] == 1
+    assert revised_key in app.session_state[DERIVED_CACHE_KEY]
+    assert not any(
+        item.kind == "missingness" for item in app.session_state[DERIVED_CACHE_KEY][revised_key]
+    )
 
 
 def test_automated_plan_preview_discard_apply_and_undo_preserve_original() -> None:
@@ -183,3 +197,81 @@ def test_chart_palette_respects_explicit_and_system_theme() -> None:
     assert _select_chart_palette("Dark", "light") == DARK_PALETTE
     assert _select_chart_palette("System", "dark") == DARK_PALETTE
     assert _select_chart_palette("System", "light") == PALETTE
+
+
+def test_insight_evidence_is_formatted_for_readable_values() -> None:
+    from insightiq.app import _format_insight_evidence
+
+    assert _format_insight_evidence("missing_share", 0.0588) == "5.9%"
+    assert _format_insight_evidence("denominator_rows", 33191) == "33,191"
+    assert _format_insight_evidence("pearson_r", 0.8765) == "0.88"
+    assert _format_insight_evidence("peak_to_median_ratio", 1.5) == "1.50×"
+    assert _format_insight_evidence("peak_month", "2025-03-01T00:00:00") == "March 2025"
+
+
+def test_overview_insights_support_original_and_revision_scoped_working_data() -> None:
+    from insightiq.app import DERIVED_CACHE_KEY, REVISION_KEY, UPLOAD_GENERATION_KEY, WORKING_KEY
+    from insightiq.insights.engine import INSIGHT_RULE_VERSION
+
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    rows = [f"{number},A" for number in range(1, 40)]
+    rows[0] = ",A"
+    content = ("amount,label\n" + "\n".join(rows) + "\n").encode()
+    app.get("file_uploader")[0].upload("insights.csv", content, "text/csv").run()
+    app.button[0].click().run()
+
+    source = next(item for item in app.radio if item.label == "Show insights for")
+    assert source.value == "Current version"
+    generation = app.session_state[UPLOAD_GENERATION_KEY]
+    cache = app.session_state[DERIVED_CACHE_KEY]
+    current_key = (generation, "working", 0, INSIGHT_RULE_VERSION)
+    original_key = (generation, "original", 0, INSIGHT_RULE_VERSION)
+    assert current_key in cache
+    source.set_value("Uploaded original").run()
+    assert [(item.kind, item.column_positions, item.evidence) for item in cache[current_key]] == [
+        (item.kind, item.column_positions, item.evidence) for item in cache[original_key]
+    ]
+    assert all(item.source_version == "Uploaded original" for item in cache[original_key])
+    source.set_value("Current version").run()
+
+    working = app.session_state[WORKING_KEY].copy(deep=True)
+    working.iloc[0, 0] = 1
+    app.session_state[WORKING_KEY] = working
+    app.session_state[REVISION_KEY] = 1
+    app.run()
+    revised_key = (generation, "working", 1, INSIGHT_RULE_VERSION)
+    assert revised_key in app.session_state[DERIVED_CACHE_KEY]
+    assert app.session_state[DERIVED_CACHE_KEY][revised_key] != cache[current_key]
+    assert all(
+        finding.source_revision == 1
+        for finding in app.session_state[DERIVED_CACHE_KEY][revised_key]
+    )
+    assert not any(
+        finding.kind == "missingness"
+        for finding in app.session_state[DERIVED_CACHE_KEY][revised_key]
+    )
+
+    source = next(item for item in app.radio if item.label == "Show insights for")
+    source.set_value("Uploaded original").run()
+    assert not app.exception
+    assert all(
+        finding.source_version == "Uploaded original" and finding.source_revision == 0
+        for finding in app.session_state[DERIVED_CACHE_KEY][original_key]
+    )
+
+    appearance = next(item for item in app.selectbox if item.label == "Appearance")
+    appearance.select("Light").run()
+    assert not app.exception
+    appearance = next(item for item in app.selectbox if item.label == "Appearance")
+    appearance.select("Dark").run()
+    assert not app.exception
+    assert any(item.value == "Insights" for item in app.subheader)
+
+
+def test_overview_insights_show_clear_no_findings_state() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    app.get("file_uploader")[0].upload("quiet.csv", b"amount,group\n1,A\n2,B\n", "text/csv").run()
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert any("No findings met the documented rules" in item.value for item in app.info)

@@ -18,6 +18,18 @@ SCORE_WEIGHTS = {
     "category_consistency": 0.10,
     "outlier_share": 0.15,
 }
+HIGH_CARDINALITY_MIN_DISTINCT = 50
+HIGH_CARDINALITY_MIN_SHARE = 0.90
+
+
+def is_high_cardinality(profile: dict[str, Any]) -> bool:
+    """Return whether a profile meets the identifier-like category rule."""
+    non_null = int(profile["non_null"])
+    return (
+        int(profile["distinct"]) >= HIGH_CARDINALITY_MIN_DISTINCT
+        and non_null > 0
+        and int(profile["distinct"]) / non_null >= HIGH_CARDINALITY_MIN_SHARE
+    )
 
 
 def _severity(share_pct: float | None, descriptive: bool = False) -> str:
@@ -109,8 +121,7 @@ def investigate_quality(
                 )
             )
 
-        cardinality = (profile["distinct"] / len(non_null)) if len(non_null) else 0.0
-        if profile["distinct"] >= 50 and cardinality >= 0.90:
+        if is_high_cardinality(profile):
             findings.append(
                 _finding(
                     "High-cardinality column",
