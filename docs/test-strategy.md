@@ -3,7 +3,7 @@
 ## Test layers
 
 - Unit tests: ingestion validation, type inference helpers, profile metrics, quality rules and score components, cleaning operations, analysis functions, query-plan validation, insight rules, report content.
-- Integration tests: upload-to-profile; approval/rejection/undo; original-versus-working separation; question-to-calculation; report generation; session reset.
+- Integration tests: upload-to-profile; approval/rejection/undo; original-versus-working separation; question-to-calculation; report generation/downloads; session reset.
 - Manual release checks: Streamlit interaction, keyboard and narrow-screen usability, representative workbook behavior, and deployed session/privacy behavior.
 
 ## Fixture matrix
@@ -21,6 +21,7 @@ Include small, hand-verifiable datasets for: normal numeric/categorical/date fie
 7. Dataset contents are not written to logs, persistent stores, or external AI without consent.
 8. Session reset removes application-owned dataset state.
 9. Report results agree with the corresponding in-app results.
+10. Reports contain aggregate results and operation metadata, never source row records or uploaded bytes; clearing the dataset removes report controls.
 
 ## Performance checks
 

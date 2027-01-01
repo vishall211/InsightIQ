@@ -19,38 +19,40 @@ Streamlit UI
 Optional AI adapter: question interpretation/explanation only, behind consent and configuration.
 ```
 
-## Proposed repository layout
+## Implemented repository layout
 
 ```text
 src/insightiq/
-  app.py                 # Streamlit entry point
-  config.py              # validated settings, no secrets in defaults
-  domain/                 # dataset/version/finding/operation types
-  ingestion/              # upload validation and CSV/Excel readers
-  profiling/              # deterministic column profiles
-  quality/                # checks, score components, finding model
-  cleaning/               # recommendations and approved operations
-  analysis/               # statistics and chart-ready results
-  questions/              # intent parsing, allow-listed plans, result validation
-  insights/               # bounded deterministic discovery rules
-  reporting/              # PDF and tabular exports
-  ai/                     # optional provider adapter, disabled by default
-  ui/                     # Streamlit views and shared components
-tests/
-  unit/
-  integration/
-  fixtures/
-docs/
-  evidence/{understand,plan,build,test,review,document,ship,automate}/
+  app.py                 # Streamlit entry point and session workflow
+  ingestion/             # upload validation and CSV/Excel readers
+  profiling/             # deterministic column profiles
+  quality/               # quality checks and score
+  cleaning/              # recommendations and approved operations
+  analysis/              # statistics and chart-ready results
+  questions/             # bounded question parsing and execution
+  insights/              # deterministic finding rules
+  reporting/             # structured reports and Markdown/JSON exports
+  ai/                    # optional local adapter and evaluation helpers
+  ui/                    # shared chart styling
+tests/                   # unit and Streamlit workflow tests
+dataset/                 # sample CSV and generator
+benchmarks/              # fixed AI question cases
+scripts/                 # local model evaluation commands
+docs/                    # requirements, architecture, risks, test strategy, evidence
+milestones/              # milestone scope, review status, and evidence
 ```
 
-## Technology choices
+## Dependencies and technology choices
 
-- Python + Streamlit: suitable for a focused single-user analysis workflow and fast iteration.
-- Pandas + NumPy: primary in-memory tabular operations for the 10 MiB initial contract.
-- Plotly: interactive charts with chart data computed by deterministic analysis functions.
-- Pytest + Ruff: automated tests, linting, and formatting.
-- `uv`: environment and lockfile management.
+- Python 3.10+: application runtime.
+- Streamlit: UI and per-session application state.
+- Pandas + NumPy: in-memory tabular operations for the 10 MiB upload contract.
+- openpyxl: `.xlsx` parsing.
+- Plotly: interactive charts whose data comes from deterministic analysis functions.
+- Pytest + Ruff: development-only automated tests, linting, and formatting.
+- Hatchling: Python package build backend.
+- `uv`: development environment and lockfile management; `uv.lock` pins the resolved environment.
+- Ollama: optional separately installed local model runtime, not required by the application dependencies.
 - DuckDB: defer unless a measured use case requires SQL querying or performance beyond Pandas; avoid duplicating calculation paths initially.
 - Pandera: defer until declared schemas or reusable schema validation are a real requirement; inferred profiling is not the same as schema validation.
 - SQLite: omit from first release because data and operation history must not persist. Revisit only for non-sensitive durable metadata with a separate privacy decision.
@@ -64,6 +66,8 @@ Each Streamlit session owns a session-state object containing source bytes, pars
 The Ask Your Data path in Milestone 6 recognizes documented deterministic patterns and creates a typed plan containing column positions, a closed operation/aggregation, and a bounded result count. The optional Milestone 7 Ollama classifier runs only after that parser declines a question and only when a model is configured and the user enables the session checkbox. It is restricted to loopback and may receive the question and column names/types, computed answer aggregates, or minimized deterministic recommendation metadata. It never receives raw rows or file bytes. Proposed plans pass deterministic validation and question-grounding checks before execution. Model-selected answer highlights must identify an existing result row and any highest/lowest claim is checked against the result values. Cleaning guidance may only reorder existing deterministic suggestions and review notes. Disabled, offline, rejected, and malformed cases preserve deterministic behavior. Query text is never evaluated as code or SQL; answers and selected source version are held in the active session.
 
 The Milestone 9 insight engine is a pure function over one selected dataset version. It emits a typed finding contract with a stable rule and finding ID, source version and revision, positional column references, aggregated evidence, method, threshold, and limitations. Findings are cached only in Streamlit session state by upload generation, source version, working revision, and rule version. The engine does not mutate the source dataframe or call an AI model. Its five rule families reuse the existing Pearson, UTC monthly trend, Tukey, profile, and high-cardinality definitions where applicable.
+
+The Milestone 10 reporting engine builds a row-free structured report from one selected version and deterministic profile, missingness, quality, and insight outputs. A matching saved deterministic Ask Your Data result may be included as aggregate output. Markdown and JSON bytes are created on demand for download; InsightIQ does not persist generated report files. Cleaning history is included only for the current working version. PDF remains deferred until there is a demonstrated content or distribution need that justifies another dependency.
 
 The hosting platform may maintain infrastructure logs or temporary process memory outside application control. Verify platform behavior and disclose this accurately; do not describe this model as guaranteed secure deletion.
 

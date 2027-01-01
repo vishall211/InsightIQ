@@ -40,6 +40,11 @@ from insightiq.insights.engine import INSIGHT_RULE_VERSION, generate_insights
 from insightiq.profiling.engine import profile_dataframe
 from insightiq.quality.engine import investigate_quality
 from insightiq.questions.engine import QuestionError, execute_question
+from insightiq.reporting.engine import (
+    build_session_report,
+    report_json_bytes,
+    report_markdown_bytes,
+)
 from insightiq.ui.charts import DARK_PALETTE, PALETTE, style_chart
 
 DATA_KEY = "insightiq_dataset"
@@ -72,6 +77,7 @@ def clear_dataset() -> None:
         QUESTIONS_KEY,
         QUESTION_TEXT_KEY,
         AI_CLEANING_GUIDANCE_KEY,
+        "insightiq_report_version",
     ):
         st.session_state.pop(key, None)
     st.session_state[UPLOAD_GENERATION_KEY] = st.session_state.get(UPLOAD_GENERATION_KEY, 0) + 1
@@ -447,6 +453,92 @@ def main() -> None:
                             st.caption(f"Method · {finding.method}")
                             st.caption(f"Rule · {finding.threshold}")
                             st.caption(f"Limitations · {finding.limitations}")
+
+            st.subheader("Session report")
+            st.caption(
+                "Build an aggregate report for either data version. Report files are generated "
+                "on demand and are not stored by InsightIQ."
+            )
+            report_source = st.radio(
+                "Report version",
+                ["Current version", "Uploaded original"],
+                horizontal=True,
+                key="insightiq_report_version",
+            )
+            report_version = "working" if report_source == "Current version" else "original"
+            report_frame = frame if report_version == "working" else loaded.dataframe
+            report_revision = revision if report_version == "working" else 0
+            report_cache_key = (generation, report_version, report_revision)
+            if report_cache_key not in cache:
+                cache[report_cache_key] = {
+                    "profile": profile_dataframe(report_frame),
+                }
+            if "quality" not in cache[report_cache_key]:
+                cache[report_cache_key]["quality"] = investigate_quality(
+                    report_frame, loaded.source_duplicate_columns
+                )
+            report_quality = cache[report_cache_key]["quality"]
+            report_insight_key = (
+                generation,
+                report_version,
+                report_revision,
+                INSIGHT_RULE_VERSION,
+            )
+            if report_insight_key not in cache:
+                cache[report_insight_key] = generate_insights(
+                    report_frame,
+                    source_version=report_source,
+                    source_revision=report_revision,
+                )
+            saved_question = st.session_state.get(QUESTIONS_KEY)
+            include_question = bool(
+                saved_question
+                and saved_question["generation"] == generation
+                and saved_question["version"] == report_version
+                and (report_version == "original" or saved_question["revision"] == revision)
+            )
+            report_answer = None
+            if include_question:
+                answer = saved_question["answer"]
+                report_answer = {
+                    "question": saved_question["question"],
+                    "summary": answer.summary,
+                    "method": answer.method,
+                    "source_version": answer.source_version,
+                    "valid_rows": answer.valid_rows,
+                    "excluded_rows": answer.excluded_rows,
+                    "limitations": answer.limitations,
+                    "result_rows": answer.result_rows,
+                }
+            report = build_session_report(
+                report_frame,
+                filename=loaded.filename,
+                sheet_name=loaded.sheet_name,
+                source_version=report_source,
+                source_revision=report_revision,
+                quality=report_quality,
+                cleaning_history=(
+                    st.session_state.get(HISTORY_KEY, []) if report_version == "working" else []
+                ),
+                insights=cache[report_insight_key],
+                question_answer=report_answer,
+            )
+            report_slug = loaded.filename.rsplit(".", 1)[0]
+            report_actions = st.columns(2)
+            report_actions[0].download_button(
+                "Download Markdown report",
+                report_markdown_bytes(report),
+                file_name=f"{report_slug}_insightiq_report.md",
+                mime="text/markdown",
+                key="insightiq_download_markdown_report",
+            )
+            report_actions[1].download_button(
+                "Download JSON report",
+                report_json_bytes(report),
+                file_name=f"{report_slug}_insightiq_report.json",
+                mime="application/json",
+                key="insightiq_download_json_report",
+            )
 
         with navigation[1]:
             st.subheader("Explore your data")

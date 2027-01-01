@@ -1,6 +1,6 @@
 # InsightIQ Updated Roadmap
 
-**Status:** Roadmap approved by user. Milestones 1–8 are approved and pushed. Milestone 9 is implemented and automated checks passed. It awaits user review before publication.
+**Status:** Roadmap approved by user. Milestones 1–9 are approved and pushed. Milestone 10 (session reports) is implemented and user-approved for publication.
 
 ## Product and AI boundaries
 
@@ -142,9 +142,9 @@
 
 ## Review gates and current next step
 
-1. Milestones 1–4 are approved and pushed. Milestone 4 code is at `43198dc`; the milestone publication record is at `c5beed7`.
-2. Prepare the Milestone 5 record with detailed acceptance criteria and review it before implementation.
-3. Complete each milestone, update its record and index, review the evidence, then commit and verify the push before starting the next milestone.
+1. Milestones 1–9 are approved and pushed. Milestone 9 code is at `22b2e27`.
+2. Milestone 10's session report implementation and evidence are complete and approved for publication. Do not begin Milestone 11 until Milestone 10's push is verified and its own scope has been reviewed.
+3. For each later milestone, record detailed scope and acceptance criteria before implementation; complete evidence and user review before committing and pushing its deliverables.
 
 ## Risks to carry forward
 

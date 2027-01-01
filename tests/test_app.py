@@ -50,7 +50,7 @@ def test_cleaning_preview_approval_undo_preserve_original() -> None:
     assert app.session_state["insightiq_upload_bytes"] == content
     assert len(app.session_state["insightiq_cleaning_history"]) == 1
     assert app.session_state["insightiq_cleaning_history"][0]["columns_before"] == 2
-    assert len(app.get("download_button")) == 2
+    assert len(app.get("download_button")) == 4
 
     next(button for button in app.button if button.label == "Undo last operation").click().run()
     assert app.session_state["insightiq_working_dataframe"].shape[0] == 3
@@ -275,3 +275,25 @@ def test_overview_insights_show_clear_no_findings_state() -> None:
 
     assert not app.exception
     assert any("No findings met the documented rules" in item.value for item in app.info)
+
+
+def test_session_report_source_switch_exports_and_reset() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    content = b"amount,region\n2,East\n,West\n6,East\n"
+    app.get("file_uploader")[0].upload("report.csv", content, "text/csv").run()
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert any(item.value == "Session report" for item in app.subheader)
+    assert {item.label for item in app.get("download_button")} >= {
+        "Download original file",
+        "Download Markdown report",
+        "Download JSON report",
+    }
+    report_source = next(item for item in app.radio if item.label == "Report version")
+    report_source.set_value("Uploaded original").run()
+    assert not app.exception
+
+    next(button for button in app.button if button.label == "Clear dataset").click().run()
+    assert "insightiq_report_version" not in app.session_state
+    assert len(app.get("download_button")) == 0

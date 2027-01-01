@@ -1,44 +1,114 @@
 # InsightIQ
 
-Where Data Meets Intelligence.
+InsightIQ is a session-based data exploration app built with Streamlit. Upload a CSV or Excel workbook, inspect its structure and quality, explore deterministic analyses and insights, ask supported questions, apply reviewed cleaning operations, and export a session report.
 
-InsightIQ is a session-based data analysis application. It accepts a CSV or Excel workbook, previews a selected dataset, profiles columns, and reports deterministic data-quality findings and evidence-backed insights. The project is being built milestone by milestone; capabilities are documented only after implementation and verification.
+## Quick start
 
-## Run locally
+### Requirements
 
-Requires Python 3.10 or newer and [uv](https://docs.astral.sh/uv/).
+- Python 3.10 or newer
+- [`uv`](https://docs.astral.sh/uv/getting-started/installation/) for the locked environment
+
+From the project folder, install the development environment and start the app:
 
 ```bash
-chmod +x run.sh
-./run.sh
+uv sync --locked --extra dev
+uv run streamlit run src/insightiq/app.py
 ```
 
-Choose GUI, tests, lint, formatting checks, or environment setup from the menu. You can still launch the GUI directly with `uv run streamlit run src/insightiq/app.py`.
-The committed `uv.lock` pins the resolved dependency set; the setup option uses `uv sync --locked` to keep installs aligned with it.
+Open the local URL printed by Streamlit (usually `http://localhost:8501`). `uv` creates and manages the project virtual environment in `.venv/`. The committed `uv.lock` keeps dependency versions consistent.
 
-The upload workflow supports CSV and `.xlsx` files up to 10 MiB. For Excel, it lists visible worksheets and loads only the selected sheet. Dataset data is held in the active Streamlit session; it is not written to an application database or upload directory. Hosting infrastructure may have its own transient retention behavior.
+Alternatively, run `./run.sh` and choose **Set up or update environment** followed by **Launch GUI**. The launcher also offers tests, lint, and formatting checks. If needed, make it executable once with `chmod +x run.sh`.
 
-## Ask your data
+### Common commands
 
-Milestone 6 provides bounded, deterministic question patterns, including `count rows by region`, `average revenue by region`, `top 5 region by count`, monthly trends, and correlations. An optional Milestone 7 local Qwen adapter can interpret other phrasing, select a verified result highlight, and prioritize existing deterministic cleaning recommendations. It is disabled by default. Configure `INSIGHTIQ_AI_MODEL` (for example, `qwen3:4b-instruct-2507-q4_K_M`) and enable the session checkbox to use it. The local model can receive the question, column names/types, computed answer aggregates, and minimized recommendation metadata. It never receives raw rows or file bytes, and its output cannot calculate answers or create cleaning operations. See [Milestone 6](milestones/06-bounded-ask-your-data.md) and [Milestone 7](milestones/07-ai-adapter-and-model-evaluation.md) for the contracts and evidence.
+```bash
+uv run pytest
+uv run ruff check src tests dataset/generate_sample.py
+uv run ruff format --check src tests dataset/generate_sample.py
+uv lock --check
+```
 
-To enable the optional fallback, install Ollama separately, pull the selected model with `ollama pull qwen3:4b-instruct-2507-q4_K_M`, start Ollama, then set `INSIGHTIQ_AI_MODEL=qwen3:4b-instruct-2507-q4_K_M` before launching InsightIQ. Without that setting, the app uses the M6 deterministic workflow only. Local inference adds model memory and latency requirements; it is not needed to run the app.
+## What it does
 
-## Automated insights
+- Loads CSV and `.xlsx` files up to 10 MiB. Excel uploads list visible worksheets for selection.
+- Previews data, dimensions, inferred types, column profiles, and defined quality checks.
+- Provides deterministic statistics, distributions, missingness summaries, correlations, category comparisons, and date trends.
+- Answers a documented set of Ask Your Data questions with validated operations and calculation evidence. Unsupported or ambiguous requests return an explanation instead of a guessed answer.
+- Offers optional local Ollama assistance for intent interpretation and advisory guidance. AI is off by default; deterministic Python remains responsible for calculations and cleaning.
+- Keeps the uploaded original and a separate working copy. Cleaning actions require approval, are recorded in session history, and support undo for defined operations.
+- Shows evidence-backed deterministic insights and offers aggregate Markdown and JSON session reports.
 
-The Overview generates a bounded list of deterministic findings for the uploaded original or current working version. Rules cover missingness, Tukey outlier candidates, strong Pearson associations, category concentration, and monthly record volume. Each finding shows evidence, method, threshold, and limitations. Findings are calculated in the active session, and no model writes or changes their wording. See [Milestone 9](milestones/09-deterministic-insights.md) for the rule contract and verification evidence.
+## Dependencies
 
-## Project status
+Runtime dependencies are declared in `pyproject.toml` and locked in `uv.lock`:
 
-- Milestone 1 (Understand and Plan): approved and pushed. See [milestone record](milestones/01-understand-and-plan.md).
-- Milestone 2 (Project foundation and upload): approved and pushed. See [milestone record](milestones/02-foundation-and-upload.md).
-- Milestone 3 (Profiling and quality investigation): approved and pushed. See [milestone record](milestones/03-profiling-and-quality.md).
-- Milestone 4 (Controlled data cleaning): approved and pushed (`43198dc`). See [milestone record](milestones/04-controlled-cleaning.md).
-- Milestone 5 (Deterministic analysis and visualizations): approved and pushed (`ab1e0ad`). See [milestone record](milestones/05-analysis-and-visualizations.md).
-- Milestone 6 (Bounded Ask Your Data): approved and pushed (`3551d3d`). See [milestone record](milestones/06-bounded-ask-your-data.md).
-- Milestone 7 (Optional AI adapter and model evaluation): approved and pushed (`5cb59fa`). See [milestone record](milestones/07-ai-adapter-and-model-evaluation.md), [model evaluation report](docs/evidence/m7-model-evaluation.json), and [advisory smoke evidence](docs/evidence/m7-ai-advisory-smoke.json).
-- Milestone 8 (Dashboard UI/UX and themes): approved and pushed (0932c30). See [milestone record](milestones/08-dashboard-ui-ux.md).
-- Milestone 9 (Deterministic insights): implementation and automated verification are complete and awaiting user review. See [milestone record](milestones/09-deterministic-insights.md) and [sample evidence](docs/evidence/m9-sample-insights.json).
-- Proposed Milestones 10–13: [updated roadmap](milestones/roadmap-v2.md).
+| Package | Purpose |
+| --- | --- |
+| Python | Application runtime (3.10+) |
+| Streamlit | Web UI and per-session application state |
+| Pandas | CSV/Excel dataframes and tabular calculations |
+| NumPy | Numerical helpers and typed statistic handling |
+| openpyxl | Reading `.xlsx` workbooks |
+| Plotly | Interactive charts |
 
-See [project requirements](docs/requirements.md), [architecture](docs/architecture.md), and [milestone index](milestones/README.md).
+The `dev` extra adds Pytest for automated tests and Ruff for linting and formatting. Hatchling builds the Python package. `uv` creates the virtual environment and resolves the lockfile; it is a developer tool, not an application runtime dependency. Optional AI requires a separately installed Ollama service and a compatible local model; it is not needed for core features.
+
+## Optional local AI
+
+AI is disabled unless `INSIGHTIQ_AI_MODEL` is set and the session option is enabled in the app. To use the documented Qwen example, install Ollama separately, then:
+
+```bash
+ollama pull qwen3:4b-instruct-2507-q4_K_M
+export INSIGHTIQ_AI_MODEL=qwen3:4b-instruct-2507-q4_K_M
+uv run streamlit run src/insightiq/app.py
+```
+
+Start Ollama in its own terminal if it is not already running. On Windows PowerShell, set the environment variable with `$env:INSIGHTIQ_AI_MODEL="qwen3:4b-instruct-2507-q4_K_M"`. The optional local adapter can receive the question, column names and types, computed answer aggregates, and minimized recommendation metadata. It does not receive uploaded file bytes or raw rows, and it cannot calculate answers or apply cleaning. See [Milestone 7](milestones/07-ai-adapter-and-model-evaluation.md) for the exact boundary and evaluation evidence.
+
+## Data and privacy behavior
+
+Uploaded data, working copies, question results, cleaning history, insights, and report content are held in the active Streamlit session. InsightIQ does not write uploaded data or generated reports to an application database or upload directory. Clearing the dataset resets application-owned data state. The upload size limit is checked before parsing. Hosting infrastructure may have its own transient memory, logs, or retention behavior; no host-side deletion guarantee is claimed.
+
+## Project structure
+
+```text
+src/insightiq/
+  app.py                 Streamlit UI and session workflow
+  ingestion/             Upload validation and CSV/Excel readers
+  profiling/             Column profiles and summary metrics
+  quality/               Defined quality checks and score
+  cleaning/              Recommendations and approved operations
+  analysis/              Deterministic statistics and chart-ready results
+  questions/             Bounded question parsing and execution
+  insights/              Evidence-backed deterministic findings
+  reporting/             Structured report building and Markdown/JSON exports
+  ai/                    Optional local model adapter and evaluation helpers
+  ui/                    Shared chart styling
+tests/                   Unit and Streamlit workflow tests
+dataset/                 Sample data and its generator
+benchmarks/              Fixed AI question evaluation cases
+scripts/                 Local model evaluation commands
+docs/                    Requirements, architecture, risks, test strategy, evidence
+milestones/              Scope, review status, and evidence for each milestone
+run.sh                   Interactive local setup and developer task launcher
+pyproject.toml           Python metadata and dependency declarations
+uv.lock                  Reproducible resolved dependency versions
+```
+
+## Documentation
+
+- [Requirements](docs/requirements.md) — product contract and release boundaries
+- [Architecture](docs/architecture.md) — module responsibilities and data flow
+- [Test strategy](docs/test-strategy.md) — fixtures and verification layers
+- [Risks](docs/risks.md) — known risks and mitigations
+- [Milestone index](milestones/README.md) — progress and review outcomes
+- [Updated roadmap](milestones/roadmap-v2.md) — planned work and approval gates
+
+## Current project status
+
+Milestones 1–10 are implemented and approved. The latest updates correct natural phrasing and navigation state in Ask Your Data, and add session-only Markdown and JSON reports. See the [milestone records](milestones/README.md) for verification evidence and publication status.
+
+## License
+
+See [LICENSE](LICENSE).

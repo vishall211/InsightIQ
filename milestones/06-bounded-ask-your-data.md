@@ -1,6 +1,6 @@
 # Milestone 06 — Bounded Ask Your Data
 
-**Status:** Original milestone approved and pushed (`3551d3d`); a post-approval wording correction is verified locally and awaits review with the current work.
+**Status:** Approved and pushed. Original milestone: `3551d3d`; phrasing correction: included in `38353f9`.
 **Stage mapping:** Build, Test, Review, and Document.
 **Prerequisites:** Milestones 1–5 approved and pushed.
 
@@ -56,6 +56,8 @@ Column names resolve by case-insensitive exact match after trimming and removing
 - Added regression coverage for these paraphrases and exact plural-column precedence. The test formerly exercising this phrase through the optional AI path now uses a distinct wording to keep optional fallback coverage meaningful. Targeted verification passed: 51 tests across `tests/test_questions.py` and `tests/test_ai_question_resolution.py`; `tests/test_app.py` passed (11 tests). The current benchmark suite measures the deterministic parser at 11/14 supported intents; Milestone 7's stored report remains the historical 10/14 run. Full verification on 2027-01-01: 154 tests passed; Ruff check, Ruff format check, project-local `uv lock --check`, and `git diff --check` passed. The live Streamlit health endpoint returned `ok`.
 
 ### Verification performed
+
+- User confirmed the natural-language question fallback now handles the reported question successfully. The fix is included in the verified publication commits.
 
 - `.venv/bin/ruff format src/insightiq/questions src/insightiq/app.py tests/test_questions.py` — passed; no formatting changes remained.
 - `.venv/bin/ruff check` — passed.

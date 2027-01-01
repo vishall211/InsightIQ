@@ -68,7 +68,7 @@ The first release targets an individual analyst, researcher, student, or busines
 ### Reports and exports
 
 - Download original and cleaned data while the session is active.
-- Produce a shareable report containing overview, quality findings, applied operations, selected analysis, key evidence-backed insights, and limitations. PDF is the initial report target; CSV is available for tabular exports. Excel output is deferred unless a concrete need justifies it.
+- Produce a shareable session report containing overview, quality findings, applied operations, selected analysis, key evidence-backed insights, and limitations. Markdown and JSON are supported exports; PDF is deferred unless a concrete need justifies the added dependency and content validation.
 - Reports must reflect the currently selected original/working version and must not claim unsupported conclusions.
 
 ## Non-functional and operational requirements
