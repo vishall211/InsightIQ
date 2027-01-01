@@ -38,6 +38,9 @@ def workbook_with_duplicate_headers() -> bytes:
 
 def test_validate_upload_checks_extension_empty_and_limit() -> None:
     assert validate_upload("data.csv", b"a,b\n1,2") == ".csv"
+    boundary_csv = b"value\n" + b"x" * (MAX_UPLOAD_BYTES - 7) + b"\n"
+    assert len(boundary_csv) == MAX_UPLOAD_BYTES
+    assert load_dataset("limit.csv", boundary_csv).dataframe.shape == (1, 1)
     with pytest.raises(UploadError, match="empty"):
         validate_upload("data.csv", b"")
     with pytest.raises(UploadError, match="10 MiB"):

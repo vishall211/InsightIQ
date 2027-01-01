@@ -1,6 +1,6 @@
 # InsightIQ Updated Roadmap
 
-**Status:** Roadmap approved by user. Milestones 1–10 are implemented, approved, and pushed. The latest published history was verified on `origin/main` at `7f1a1a3`.
+**Status:** Roadmap approved by user. Milestones 1–10 are implemented, approved, and pushed. Milestone 11 is verified and user-approved; publication is in progress.
 
 ## Product and AI boundaries
 
@@ -143,7 +143,7 @@
 ## Review gates and current next step
 
 1. Milestones 1–9 are approved and pushed. Milestone 9 code is at `22b2e27`.
-2. Milestone 10's session report implementation and evidence are complete, approved, and pushed as `c883d97`. Milestone 11 remains gated on its own detailed scope and review.
+2. Milestone 10's session report implementation and evidence are complete, approved, and pushed as `c883d97`. Milestone 11 is verified and user-approved. Milestone 12 still requires review of the deployment target and AI mode before deployment.
 3. For each later milestone, record detailed scope and acceptance criteria before implementation; complete evidence and user review before committing and pushing its deliverables.
 
 ## Risks to carry forward

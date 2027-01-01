@@ -26,6 +26,16 @@ def test_csv_upload_preview_and_clear_session() -> None:
     assert app.get("file_uploader")[0].value is None
 
 
+def test_malformed_csv_upload_shows_actionable_error_without_loading_data() -> None:
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    app.get("file_uploader")[0].upload("bad.csv", b"a,b\n1,2,3\n", "text/csv").run()
+    next(button for button in app.button if button.label == "Load dataset").click().run()
+
+    assert any("Could not parse" in item.value for item in app.error)
+    assert "insightiq_dataset" not in app.session_state
+    assert not app.exception
+
+
 def test_cleaning_preview_approval_undo_preserve_original() -> None:
     app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
     content = b"item,count\npen,2\npen,2\npaper,1\n"
@@ -297,3 +307,56 @@ def test_session_report_source_switch_exports_and_reset() -> None:
     next(button for button in app.button if button.label == "Clear dataset").click().run()
     assert "insightiq_report_version" not in app.session_state
     assert len(app.get("download_button")) == 0
+
+
+def test_end_to_end_clean_ask_report_and_reset_with_ai_disabled(monkeypatch) -> None:
+    monkeypatch.setenv("INSIGHTIQ_AI_MODEL", "qwen3:4b-instruct-2507-q4_K_M")
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    original_bytes = b"region,revenue,amount\nEast,10,1\nEast,30,\nWest,20,3\nWest,20,3\n"
+    app.get("file_uploader")[0].upload("e2e.csv", original_bytes, "text/csv").run()
+    app.button[0].click().run()
+    assert not app.exception
+
+    app.session_state["insightiq_navigation"] = "Clean"
+    app.run()
+    next(button for button in app.button if button.label == "Preview cleaning change").click().run()
+    next(button for button in app.button if button.label == "Approve and apply").click().run()
+    assert app.session_state["insightiq_dataset"].dataframe.shape[0] == 4
+    assert app.session_state["insightiq_working_dataframe"].shape[0] == 3
+    assert app.session_state["insightiq_upload_bytes"] == original_bytes
+    assert len(app.session_state["insightiq_cleaning_history"]) == 1
+
+    app.session_state["insightiq_navigation"] = "Ask"
+    app.run()
+    ai_toggle = next(
+        checkbox
+        for checkbox in app.checkbox
+        if checkbox.label == "Enable optional local AI for explanations and cleaning guidance"
+    )
+    assert ai_toggle.value is False
+    next(
+        widget
+        for widget in app.text_input
+        if widget.label == "Ask a question about the selected data"
+    ).set_value("average revenue by region").run()
+    next(button for button in app.button if button.label == "Get answer").click().run()
+    assert not app.exception
+    saved_answer = app.session_state["insightiq_question_answer"]
+    assert saved_answer["interpretation_source"] == "deterministic"
+    assert saved_answer["answer"].result_rows == [
+        {"group": "East", "value": 20.0},
+        {"group": "West", "value": 20.0},
+    ]
+
+    app.session_state["insightiq_navigation"] = "Overview"
+    app.run()
+    assert {button.label for button in app.get("download_button")} >= {
+        "Download Markdown report",
+        "Download JSON report",
+    }
+    next(button for button in app.button if button.label == "Clear dataset").click().run()
+    assert "insightiq_dataset" not in app.session_state
+    assert "insightiq_question_answer" not in app.session_state
+    assert "insightiq_cleaning_history" not in app.session_state
+    assert not app.get("download_button")
+    assert not app.exception

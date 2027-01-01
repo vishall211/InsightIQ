@@ -26,3 +26,5 @@ Include small, hand-verifiable datasets for: normal numeric/categorical/date fie
 ## Performance checks
 
 Record load, profile, and common analysis duration plus peak memory for representative files near 10 MiB. Set acceptance thresholds after measuring on the target development/deployment environment rather than inventing a universal number. Include at least one wide and one long dataset shape.
+
+The Milestone 11 local reference run used synthetic CSV payloads of 10,484,732 bytes (218,431 × 6) and 10,484,480 bytes (11,700 × 128) on Python 3.12.16 / macOS arm64. See [the milestone record](../milestones/11-end-to-end-verification.md) for stage timings, process RSS caveats, and host limitations. These local measurements are observations, not deployment thresholds.
