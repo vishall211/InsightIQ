@@ -1,6 +1,6 @@
 # Milestone 11 — End-to-end verification and release review
 
-**Status:** Verification complete and user-approved; publication in progress.
+**Status:** Verification complete, user-approved, and pushed (`aab6184`).
 **Prerequisites:** Milestones 5 and 9 approved; Milestone 10 approved and pushed.
 
 ## Objective
@@ -64,4 +64,4 @@ Verify the full upload-to-report workflow and identify release-blocking correctn
 
 ## Review outcome
 
-User approved this review. Publication is pending; Milestone 12's deployment target and AI mode require a separate decision before deployment work.
+User approved this review. Commit `aab6184` was pushed to `origin/main`, and `git ls-remote origin refs/heads/main` verified the same commit. Milestone 12's deployment target and AI mode require a separate decision before deployment work.

@@ -25,7 +25,7 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 08 | Dashboard UI/UX and themes | Approved and pushed (`0932c30`, navigation fix `38353f9`) | [08-dashboard-ui-ux.md](08-dashboard-ui-ux.md) |
 | 09 | Deterministic insights | Approved and pushed (`22b2e27`) | [09-deterministic-insights.md](09-deterministic-insights.md) |
 | 10 | Session report and exports | Approved and pushed (`c883d97`) | [10-session-reports.md](10-session-reports.md) |
-| 11 | End-to-end verification and release review | User-approved; publication in progress | [11-end-to-end-verification.md](11-end-to-end-verification.md) |
+| 11 | End-to-end verification and release review | Approved and pushed (`aab6184`) | [11-end-to-end-verification.md](11-end-to-end-verification.md) |
 
 ## Proposed roadmap
 
