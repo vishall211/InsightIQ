@@ -1,6 +1,6 @@
 # Milestone 06 — Bounded Ask Your Data
 
-**Status:** Approved and pushed. Original milestone: `3551d3d`; phrasing correction: included in `38353f9`.
+**Status:** Approved. Original milestone was pushed as `3551d3d`; the phrasing correction is committed locally in `38353f9` and awaits authenticated push.
 **Stage mapping:** Build, Test, Review, and Document.
 **Prerequisites:** Milestones 1–5 approved and pushed.
 

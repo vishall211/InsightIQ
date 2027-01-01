@@ -1,6 +1,6 @@
 # Milestone 10 — Session report and exports
 
-**Status:** Implemented and verified; user approved publication. Push verification is recorded below after publication.
+**Status:** Implemented and verified; user approved publication. Commit `c883d97` is local; push is blocked until GitHub authentication is available.
 **Prerequisites:** Milestones 5 and 9 are approved and published; cleaning history and dataset version semantics are stable.
 
 ## Objective
@@ -62,4 +62,4 @@ Provide a downloadable, session-only report for the selected dataset version and
 - Reverification after the user-reported Ask Your Data wording issue: the combined suite passed (154 tests); the local Streamlit health endpoint returned `ok`. The parser correction and its detailed evidence are recorded in [Milestone 6](06-bounded-ask-your-data.md).
 - Publication review verification: 154 tests passed; Ruff check, Ruff format check, `uv lock --check`, and `git diff --check` passed. The local Streamlit app started on port 8503 and returned `ok` from `/_stcore/health`.
 - No runtime dependency was added. PDF remains deferred because Markdown and JSON satisfy the reviewed report content with no additional dependency cost.
-- Review outcome: user approved publication by requesting that all latest changes be pushed after the Ask fix and report documentation were reviewed. Milestone 11 remains gated on its own scope and review.
+- Review outcome: user approved publication by requesting that all latest changes be pushed after the Ask fix and report documentation were reviewed. Commit `c883d97` is present locally. `git push origin main` failed because Git could not read a GitHub username (`Device not configured`); `git ls-remote origin refs/heads/main` still returned `dbb0f1c0e8f2394ad31e09409720abeab584b667`. No push is claimed. Milestone 11 remains gated on its own scope and review.
