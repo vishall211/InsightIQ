@@ -1,6 +1,6 @@
 # Milestone 06 — Bounded Ask Your Data
 
-**Status:** Approved. Original milestone was pushed as `3551d3d`; the phrasing correction is committed locally in `38353f9` and awaits authenticated push.
+**Status:** Approved and pushed. Original milestone: `3551d3d`; phrasing correction: `38353f9`.
 **Stage mapping:** Build, Test, Review, and Document.
 **Prerequisites:** Milestones 1–5 approved and pushed.
 
@@ -57,7 +57,7 @@ Column names resolve by case-insensitive exact match after trimming and removing
 
 ### Verification performed
 
-- User confirmed the natural-language question fallback now handles the reported question successfully. The fix is included in the verified publication commits.
+- User confirmed the natural-language question fallback now handles the reported question successfully. The correction was pushed to `origin/main`; remote verification confirmed the branch includes the current published history.
 
 - `.venv/bin/ruff format src/insightiq/questions src/insightiq/app.py tests/test_questions.py` — passed; no formatting changes remained.
 - `.venv/bin/ruff check` — passed.

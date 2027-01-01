@@ -107,7 +107,7 @@ uv.lock                  Reproducible resolved dependency versions
 
 ## Current project status
 
-Milestones 1–10 are implemented and approved. The latest updates correct natural phrasing and navigation state in Ask Your Data, and add session-only Markdown and JSON reports. See the [milestone records](milestones/README.md) for verification evidence and publication status.
+Milestones 1–10 are implemented, approved, and published. The latest updates correct natural phrasing and navigation state in Ask Your Data, and add session-only Markdown and JSON reports. See the [milestone records](milestones/README.md) for verification evidence and publication status.
 
 ## License
 

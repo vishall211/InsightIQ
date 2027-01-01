@@ -1,6 +1,6 @@
 # Milestone 08 — Dashboard UI/UX and themes
 
-**Status:** Approved. Original milestone was pushed as `0932c30`; the navigation-state correction is committed locally in `38353f9` and awaits authenticated push.
+**Status:** Approved and pushed. Original milestone: `0932c30`; navigation-state correction: `38353f9`.
 
 ## Objective
 
@@ -48,7 +48,7 @@ Replace the long, default Streamlit presentation with a professional, clear inte
 - The file-drop area, alert surfaces, radio selection color, primary buttons, and data cells were checked for theme contrast. The dark primary action uses dark text for contrast against cyan.
 - The 5.5 MB sample CSV loaded in AppTest with 33,191 rows and 14 columns. Four charts rendered, all dashboard sections were present, and no app exceptions occurred. AppTest needed a 60-second timeout for this fixture because its default timeout is 3 seconds.
 - 2027-01-01 post-approval correction: reproduced the Ask form's return to Overview after submission. Added keyed `st.tabs` state with `on_change="rerun"` and an AppTest regression assertion that the selected Ask section remains active after answer submission. Current Streamlit is 1.68.0; the tab state API requires 1.55+, so the declared minimum was raised from 1.50 to 1.55 and the lock metadata was refreshed. The full suite passed (154 tests), Ruff and format checks passed, and `uv lock --check` passed.
-- User confirmed the Ask submission now stays on the Ask section. The correction is included in local commit `38353f9` and awaits authenticated push.
+- User confirmed the Ask submission now stays on the Ask section. The correction was pushed to `origin/main`; remote verification confirmed the branch includes the current published history.
 
 ## Open issues and limitations
 

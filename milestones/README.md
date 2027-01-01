@@ -20,11 +20,11 @@ This folder is the project progress ledger and the primary home for milestone pl
 | 03 | Profiling and quality investigation | Approved and pushed (`6a27589`) | [03-profiling-and-quality.md](03-profiling-and-quality.md) |
 | 04 | Controlled data cleaning | Approved and pushed (`43198dc`) | [04-controlled-cleaning.md](04-controlled-cleaning.md) |
 | 05 | Deterministic analysis and visualizations | Approved and pushed (`ab1e0ad`) | [05-analysis-and-visualizations.md](05-analysis-and-visualizations.md) |
-| 06 | Bounded Ask Your Data | Approved; phrasing fix committed locally (`38353f9`), push pending authentication | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
+| 06 | Bounded Ask Your Data | Approved and pushed (`3551d3d`, phrasing fix `38353f9`) | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
 | 07 | Optional AI adapter and model evaluation | Approved and pushed (`5cb59fa`) | [07-ai-adapter-and-model-evaluation.md](07-ai-adapter-and-model-evaluation.md) |
-| 08 | Dashboard UI/UX and themes | Approved; navigation fix committed locally (`38353f9`), push pending authentication | [08-dashboard-ui-ux.md](08-dashboard-ui-ux.md) |
+| 08 | Dashboard UI/UX and themes | Approved and pushed (`0932c30`, navigation fix `38353f9`) | [08-dashboard-ui-ux.md](08-dashboard-ui-ux.md) |
 | 09 | Deterministic insights | Approved and pushed (`22b2e27`) | [09-deterministic-insights.md](09-deterministic-insights.md) |
-| 10 | Session report and exports | Approved; committed locally (`c883d97`), push pending authentication | [10-session-reports.md](10-session-reports.md) |
+| 10 | Session report and exports | Approved and pushed (`c883d97`) | [10-session-reports.md](10-session-reports.md) |
 
 ## Proposed roadmap
 

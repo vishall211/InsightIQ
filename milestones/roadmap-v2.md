@@ -1,6 +1,6 @@
 # InsightIQ Updated Roadmap
 
-**Status:** Roadmap approved by user. Milestones 1–9 have approved baselines; Milestone 10 (session reports) is implemented and user-approved for publication. Latest corrections/reports are committed locally and await authenticated push.
+**Status:** Roadmap approved by user. Milestones 1–10 are implemented, approved, and pushed. The latest published history was verified on `origin/main` at `7f1a1a3`.
 
 ## Product and AI boundaries
 
@@ -143,7 +143,7 @@
 ## Review gates and current next step
 
 1. Milestones 1–9 are approved and pushed. Milestone 9 code is at `22b2e27`.
-2. Milestone 10's session report implementation and evidence are complete and approved for publication. Its local commit is `c883d97`; GitHub authentication is currently missing. Do not begin Milestone 11 until Milestone 10's push is verified and its own scope has been reviewed.
+2. Milestone 10's session report implementation and evidence are complete, approved, and pushed as `c883d97`. Milestone 11 remains gated on its own detailed scope and review.
 3. For each later milestone, record detailed scope and acceptance criteria before implementation; complete evidence and user review before committing and pushing its deliverables.
 
 ## Risks to carry forward
