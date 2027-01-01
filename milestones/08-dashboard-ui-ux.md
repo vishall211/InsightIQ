@@ -1,6 +1,6 @@
 # Milestone 08 — Dashboard UI/UX and themes
 
-**Status:** Approved and pushed (`0932c30`).
+**Status:** Original milestone approved and pushed (`0932c30`); a post-approval navigation-state correction is verified locally and awaits review with the current work.
 
 ## Objective
 
@@ -32,6 +32,7 @@ Replace the long, default Streamlit presentation with a professional, clear inte
 - [x] Styled data tables, messages, controls, upload dropzone, and primary actions to follow the selected theme.
 - [x] Aligned related original-file actions and the Ask input/submit controls. Download and undo actions share a row when both are available.
 - [x] Added a regression test for theme choices and top-level sections.
+- [x] Post-approval correction: top-level tabs now track their selected label across Streamlit reruns, so submitting an Ask question keeps the Ask section open.
 - [x] User review and approval received.
 - [x] Commit created as `0932c300ed4735c6e7b0f4fc05e749d3ea2bb06f`.
 - [x] Push verified. `origin/main` points to `0932c300ed4735c6e7b0f4fc05e749d3ea2bb06f`.
@@ -46,6 +47,7 @@ Replace the long, default Streamlit presentation with a professional, clear inte
 - At a 390 px viewport, section navigation used two columns with 52 px tab targets and summary metrics stacked. The Ask action aligned with the input at desktop width and stacked below it on mobile.
 - The file-drop area, alert surfaces, radio selection color, primary buttons, and data cells were checked for theme contrast. The dark primary action uses dark text for contrast against cyan.
 - The 5.5 MB sample CSV loaded in AppTest with 33,191 rows and 14 columns. Four charts rendered, all dashboard sections were present, and no app exceptions occurred. AppTest needed a 60-second timeout for this fixture because its default timeout is 3 seconds.
+- 2027-01-01 post-approval correction: reproduced the Ask form's return to Overview after submission. Added keyed `st.tabs` state with `on_change="rerun"` and an AppTest regression assertion that the selected Ask section remains active after answer submission. Current Streamlit is 1.68.0; the tab state API requires 1.55+, so the declared minimum was raised from 1.50 to 1.55 and the lock metadata was refreshed. The full suite passed (154 tests), Ruff and format checks passed, and `uv lock --check` passed.
 
 ## Open issues and limitations
 

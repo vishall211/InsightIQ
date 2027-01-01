@@ -69,6 +69,19 @@ def _resolve_column(name: str, frame: pd.DataFrame) -> int:
         if str(label).strip().casefold() == cleaned.casefold()
     ]
     if not matches:
+        singular_forms = []
+        if cleaned.casefold().endswith("ies") and len(cleaned) > 3:
+            singular_forms.append(cleaned[:-3] + "y")
+        if cleaned.casefold().endswith("es") and len(cleaned) > 2:
+            singular_forms.append(cleaned[:-2])
+        if cleaned.casefold().endswith("s") and len(cleaned) > 1:
+            singular_forms.append(cleaned[:-1])
+        matches = [
+            position
+            for position, label in enumerate(frame.columns)
+            if str(label).strip().casefold() in {form.casefold() for form in singular_forms}
+        ]
+    if not matches:
         raise QuestionError(f"I couldn't find a column named '{cleaned}'. Check the column list.")
     if len(matches) > 1:
         raise QuestionError(
@@ -83,6 +96,7 @@ def _aggregation(value: str) -> Aggregation:
         "mean": "mean",
         "median": "median",
         "sum": "sum",
+        "total": "sum",
         "minimum": "min",
         "min": "min",
         "maximum": "max",
@@ -99,6 +113,41 @@ def _aggregation(value: str) -> Aggregation:
 def parse_question(question: str, frame: pd.DataFrame) -> QueryPlan:
     """Map documented sentence patterns to closed typed plans; never evaluates text."""
     text = _clean_question(question)
+    wrappers = (
+        "please ",
+        "could you ",
+        "would you ",
+        "can you ",
+        "what are the ",
+        "what is the ",
+        "what's the ",
+        "what are ",
+        "what is ",
+        "what's ",
+        "show me ",
+        "tell me ",
+        "find ",
+        "calculate ",
+        "give me ",
+        "get me ",
+        "show ",
+    )
+    while True:
+        prefix = next((item for item in wrappers if text.casefold().startswith(item)), None)
+        if prefix is None:
+            break
+        text = text[len(prefix) :].strip()
+    if text.casefold().startswith("the "):
+        text = text[4:].strip()
+    text = re.sub(
+        r"^(?:how many|number of|count of) (?:rows|records) "
+        r"(?:are there )?(?:for each|per|by) (.+)$",
+        r"count rows by \1",
+        text,
+        flags=re.IGNORECASE,
+    )
+    text = re.sub(r"\s+for each\s+", " by ", text, flags=re.IGNORECASE)
+    text = re.sub(r"\s+per\s+", " by ", text, flags=re.IGNORECASE)
     patterns: list[tuple[str, re.Pattern[str]]] = [
         (
             "correlation",
@@ -111,7 +160,7 @@ def parse_question(question: str, frame: pd.DataFrame) -> QueryPlan:
         (
             "monthly_metric",
             re.compile(
-                r"^monthly (count|average|mean|median|sum|min|minimum|max|maximum) "
+                r"^monthly (count|average|mean|median|sum|total|min|minimum|max|maximum) "
                 r"(.+?) by (.+?)$",
                 re.IGNORECASE,
             ),
@@ -120,7 +169,7 @@ def parse_question(question: str, frame: pd.DataFrame) -> QueryPlan:
             "top_bottom",
             re.compile(
                 r"^(top|bottom)\s+(\d{1,2})\s+(.+?)\s+by\s+"
-                r"(count|rows|average|mean|median|sum|min|minimum|max|maximum)"
+                r"(count|rows|average|mean|median|sum|total|min|minimum|max|maximum)"
                 r"(?:\s+(?:of\s+)?(.+?))?$",
                 re.IGNORECASE,
             ),
@@ -132,7 +181,7 @@ def parse_question(question: str, frame: pd.DataFrame) -> QueryPlan:
         (
             "group_metric",
             re.compile(
-                r"^(count|average|mean|median|sum|min|minimum|max|maximum) (.+?) by (.+?)$",
+                r"^(count|average|mean|median|sum|total|min|minimum|max|maximum) (.+?) by (.+?)$",
                 re.IGNORECASE,
             ),
         ),
@@ -196,8 +245,10 @@ def parse_question(question: str, frame: pd.DataFrame) -> QueryPlan:
                 aggregation=aggregation,
             )
     raise QuestionError(
-        "I can't answer that question yet. Try a grouped summary, top/bottom categories, "
-        "a monthly trend, or a correlation."
+        "I can't answer that question yet. Supported forms include `count rows by region`, "
+        "`average revenue by region`, `top 5 region by count`, `monthly rows by order_date`, "
+        "and `correlation between price and quantity`. Replace example names with your "
+        "dataset's column names."
     )
 
 

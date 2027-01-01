@@ -307,7 +307,11 @@ def main() -> None:
         memory_mib = frame.memory_usage(deep=True).sum() / (1024**2)
         memory_label = f"{memory_mib:.1f} MiB" if memory_mib >= 0.1 else "<0.1 MiB"
         cols[2].metric("Data size", memory_label)
-        navigation = st.tabs(["Overview", "Explore", "Ask", "Clean"])
+        navigation = st.tabs(
+            ["Overview", "Explore", "Ask", "Clean"],
+            key="insightiq_navigation",
+            on_change="rerun",
+        )
         with navigation[0]:
             st.subheader("Dataset preview")
             st.caption(
@@ -877,9 +881,13 @@ def main() -> None:
                     "- `count rows by region`\n"
                     "- `average revenue by region`\n"
                     "- `top 5 region by count`\n"
+                    "- `What are the top 5 regions by count?`\n"
+                    "- `What is the total revenue for each region?`\n"
                     "- `monthly average revenue by order_date`\n"
                     "- `correlation between price and quantity`\n"
-                    "- `compare revenue by region` (grouped average)"
+                    "- `compare revenue by region` (grouped average)\n\n"
+                    "Use column names from your dataset. Natural question lead-ins, `per`/"
+                    "`for each`, and simple plural category names are accepted."
                 )
             question_row = st.columns([4, 1], gap="medium", vertical_alignment="bottom")
             question = question_row[0].text_input(

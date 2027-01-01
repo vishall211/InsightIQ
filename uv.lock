@@ -444,7 +444,7 @@ requires-dist = [
     { name = "plotly", specifier = ">=6,<7" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<9" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.8,<1" },
-    { name = "streamlit", specifier = ">=1.50,<2" },
+    { name = "streamlit", specifier = ">=1.55,<2" },
 ]
 provides-extras = ["dev"]
 

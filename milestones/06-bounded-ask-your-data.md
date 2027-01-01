@@ -1,6 +1,6 @@
 # Milestone 06 — Bounded Ask Your Data
 
-**Status:** Approved and pushed (`3551d3d`).
+**Status:** Original milestone approved and pushed (`3551d3d`); a post-approval wording correction is verified locally and awaits review with the current work.
 **Stage mapping:** Build, Test, Review, and Document.
 **Prerequisites:** Milestones 1–5 approved and pushed.
 
@@ -16,8 +16,9 @@ Let users ask a documented subset of questions and receive reproducible answers 
 - Monthly trends: `monthly rows by order_date`, `monthly average revenue by order_date`.
 - Pairwise correlation: `correlation between price and quantity`.
 - Comparison synonym: `compare revenue by region` maps to grouped mean and is documented as such.
+- Common deterministic phrasing variants: polite/question lead-ins such as `What is the ...?`, `Show me ...`, `per`, and `for each` are accepted for the same bounded patterns. A simple plural category reference such as `regions` can resolve to the unique `region` column only when there is no exact `regions` column. `total` maps to `sum`. Exact column matching remains preferred; substring matching is not performed.
 
-Column names resolve by case-insensitive exact match after trimming and removing one pair of surrounding quotes/backticks. Substring/fuzzy matching is not performed. If duplicate labels match, ask the user to disambiguate; missing columns produce a clear error. Query text is length-limited and never interpreted as code or SQL.
+Column names resolve by case-insensitive exact match after trimming and removing one pair of surrounding quotes/backticks. If there is no exact match, one simple plural-to-singular form is accepted only when it identifies one column; substring/fuzzy matching is not performed. If duplicate labels match, ask the user to disambiguate; missing columns produce a clear error. Query text is length-limited and never interpreted as code or SQL.
 
 ## Technical requirements
 
@@ -51,6 +52,8 @@ Column names resolve by case-insensitive exact match after trimming and removing
 - Implemented the parser, closed plan schema, plan validation, grouped/top-bottom/monthly/correlation execution, and session UI in `src/insightiq/questions/engine.py` and `src/insightiq/app.py`.
 - Question results state original/current source, method, rows used/excluded, and limitations. Results are hidden if the selected source changes or a working-copy cleaning revision makes the result stale. Question actions do not mutate data.
 - Added focused unit and Streamlit workflow coverage in `tests/test_questions.py`, including exact numerical results, invalid/malicious prompts, duplicate labels, and no-mutation behavior.
+- 2027-01-01 post-approval correction: reproduced the fallback message for the natural phrasing `What are the top 5 regions by count?` while its concise documented pattern worked. Added deterministic normalization for common question lead-ins, `per`/`for each`, plural category names, and `total` as a sum synonym. Expanded the rejection message with concrete examples and clarified the supported variants in the UI.
+- Added regression coverage for these paraphrases and exact plural-column precedence. The test formerly exercising this phrase through the optional AI path now uses a distinct wording to keep optional fallback coverage meaningful. Targeted verification passed: 51 tests across `tests/test_questions.py` and `tests/test_ai_question_resolution.py`; `tests/test_app.py` passed (11 tests). The current benchmark suite measures the deterministic parser at 11/14 supported intents; Milestone 7's stored report remains the historical 10/14 run. Full verification on 2027-01-01: 154 tests passed; Ruff check, Ruff format check, project-local `uv lock --check`, and `git diff --check` passed. The live Streamlit health endpoint returned `ok`.
 
 ### Verification performed
 

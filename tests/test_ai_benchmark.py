@@ -23,7 +23,9 @@ def test_deterministic_baseline_is_measured_against_the_frozen_cases():
     benchmark = json.loads(CASE_FILE.read_text(encoding="utf-8"))
     baseline = _deterministic_baseline(benchmark["cases"], _schema_frame(benchmark["schema"]))
 
-    assert baseline["exact_supported_intent_rate"] == 10 / 14
+    # Current deterministic parser includes the post-M6 wording aliases; the
+    # M7 evidence file retains the historical 10/14 snapshot from its run date.
+    assert baseline["exact_supported_intent_rate"] == 11 / 14
     assert baseline["unsupported_rejection_rate"] == 1.0
 
 

@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = { file = "LICENSE" }
 dependencies = [
   "pandas>=2.2,<3",
-  "streamlit>=1.50,<2",
+  "streamlit>=1.55,<2",
   "openpyxl>=3.1,<4",
   "plotly>=6,<7",
 ]

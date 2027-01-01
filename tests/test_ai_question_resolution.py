@@ -48,7 +48,9 @@ def test_opt_in_classifier_can_resolve_supported_paraphrase(frame):
     )
 
     resolved = resolve_question(
-        "What is average revenue for each region?", frame, local_classifier=classifier
+        "What is the average revenue for each region, please?",
+        frame,
+        local_classifier=classifier,
     )
 
     assert resolved.source == "local_ai"

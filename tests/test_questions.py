@@ -44,6 +44,10 @@ def data() -> pd.DataFrame:
         ("monthly minimum revenue by order_date", "monthly_trend", "min"),
         ("correlation between price and quantity", "correlation", "count"),
         ("compare revenue by region", "group_aggregate", "mean"),
+        ("What are the top 5 regions by count?", "top_categories", "count"),
+        ("Could you show the average revenue for each region?", "group_aggregate", "mean"),
+        ("What is the total revenue per region?", "group_aggregate", "sum"),
+        ("How many rows are there by region?", "group_aggregate", "count"),
     ],
 )
 def test_supported_patterns_parse(data, question, operation, aggregation):
@@ -137,10 +141,23 @@ def test_unsupported_or_ambiguous_questions_are_rejected(data, question):
         parse_question(question, data)
 
 
+def test_unsupported_question_error_gives_concrete_examples(data):
+    with pytest.raises(QuestionError, match="Supported forms include"):
+        parse_question("Which region is doing well?", data)
+
+
 def test_duplicate_column_label_is_ambiguous():
     frame = pd.DataFrame([["A", "B"]], columns=["region", "region"])
     with pytest.raises(QuestionError, match="more than one"):
         parse_question("count rows by region", frame)
+
+
+def test_exact_plural_column_name_takes_precedence_over_singular_alias():
+    frame = pd.DataFrame({"region": ["East"], "regions": ["West"]})
+
+    plan = parse_question("count rows by regions", frame)
+
+    assert plan.group_position == 1
 
 
 def test_grouping_preserves_distinct_mixed_type_labels():
@@ -177,6 +194,9 @@ def test_ui_answers_and_rejects_without_changing_data():
     content = b"region,revenue\nEast,10\nEast,30\nWest,20\n"
     app.get("file_uploader")[0].upload("question.csv", content, "text/csv").run()
     app.button[0].click().run()
+    app.session_state["insightiq_navigation"] = "Ask"
+    app.run()
+    assert app.session_state["insightiq_navigation"] == "Ask"
     before = app.session_state["insightiq_working_dataframe"].copy(deep=True)
     baseline_chart_count = len(app.get("plotly_chart"))
 
@@ -187,6 +207,7 @@ def test_ui_answers_and_rejects_without_changing_data():
     ).set_value("average revenue by region").run()
     next(button for button in app.button if button.label == "Get answer").click().run()
     assert not app.exception
+    assert app.session_state["insightiq_navigation"] == "Ask"
     assert app.session_state["insightiq_question_answer"]["answer"].result_rows == [
         {"group": "East", "value": 20.0},
         {"group": "West", "value": 20.0},
