@@ -24,7 +24,7 @@ Column names resolve by case-insensitive exact match after trimming and removing
 
 - Put parsing, typed query-plan schema, validation, and deterministic execution in `src/insightiq/questions/`.
 - Plan operations are a closed set: grouped summary, top/bottom categories, monthly trend, and pairwise correlation. All referenced positions and aggregation options are checked against the selected dataset before execution.
-- Calculations call existing deterministic analysis functions or similarly small pure functions. No arbitrary Python, SQL, shell, expression evaluation, or model call.
+- Calculations call existing deterministic analysis functions or similarly small pure functions. No arbitrary Python, SQL, shell, expression evaluation, or external service call.
 - Answers return structured result rows, a plain-language summary, calculation/method evidence, excluded-row counts where applicable, and limitations. Use result charts only where a clear category comparison or time trend applies.
 - Question state and results stay in the active session and are tied to selected original/current working version; no query history is persisted.
 
@@ -53,7 +53,7 @@ Column names resolve by case-insensitive exact match after trimming and removing
 - Question results state original/current source, method, rows used/excluded, and limitations. Results are hidden if the selected source changes or a working-copy cleaning revision makes the result stale. Question actions do not mutate data.
 - Added focused unit and Streamlit workflow coverage in `tests/test_questions.py`, including exact numerical results, invalid/malicious prompts, duplicate labels, and no-mutation behavior.
 - 2027-01-01 post-approval correction: reproduced the fallback message for the natural phrasing `What are the top 5 regions by count?` while its concise documented pattern worked. Added deterministic normalization for common question lead-ins, `per`/`for each`, plural category names, and `total` as a sum synonym. Expanded the rejection message with concrete examples and clarified the supported variants in the UI.
-- Added regression coverage for these paraphrases and exact plural-column precedence. The test formerly exercising this phrase through the optional AI path now uses a distinct wording to keep optional fallback coverage meaningful. Targeted verification passed: 51 tests across `tests/test_questions.py` and `tests/test_ai_question_resolution.py`; `tests/test_app.py` passed (11 tests). The current benchmark suite measures the deterministic parser at 11/14 supported intents; Milestone 7's stored report remains the historical 10/14 run. Full verification on 2027-01-01: 154 tests passed; Ruff check, Ruff format check, project-local `uv lock --check`, and `git diff --check` passed. The live Streamlit health endpoint returned `ok`.
+- Added regression coverage for these paraphrases and exact plural-column precedence. Targeted verification passed for the question parser and Streamlit workflow. The deterministic parser benchmark measures 11/14 supported intents. Full verification on 2027-01-01: 154 tests passed; Ruff check, Ruff format check, project-local `uv lock --check`, and `git diff --check` passed. The live Streamlit health endpoint returned `ok`.
 
 ### Verification performed
 

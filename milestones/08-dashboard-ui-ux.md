@@ -4,7 +4,7 @@
 
 ## Objective
 
-Replace the long, default Streamlit presentation with a professional, clear interface while preserving existing data, analysis, AI opt-in, and cleaning workflows.
+Replace the long, default Streamlit presentation with a professional, clear interface while preserving existing data, analysis, and cleaning workflows.
 
 ## Scope
 

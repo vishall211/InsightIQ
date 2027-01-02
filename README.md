@@ -1,8 +1,8 @@
 # InsightIQ
 
-Most analysis starts with a file and a few unanswered questions: What is missing? Which values look unusual? What patterns are worth a closer look? We built InsightIQ to guide that work from the first upload to a clear, reviewable report.
+Most analysis starts with a file and a few unanswered questions: What is missing? Which values look unusual? What patterns are worth a closer look? InsightIQ guides that work from the first upload to a clear, reviewable report with deterministic analysis.
 
-Bring in a CSV or Excel workbook and start by learning what is inside it. Check the columns and quality findings, explore charts and supported questions, then review the insights the data can support. If something needs cleaning, preview the change and approve it only when the result looks right; the uploaded original stays untouched. When the analysis is ready, export an aggregate Markdown or JSON report. Your work stays in the active app session, and optional local AI remains off unless you choose to enable it.
+Bring in a CSV or Excel workbook and start by learning what is inside it. Check the columns and quality findings, explore charts and supported questions, then review the insights the data can support. If something needs cleaning, preview the change and approve it only when the result looks right; the uploaded original stays untouched. When the analysis is ready, export an aggregate Markdown or JSON report. Your work stays in the active app session, and the analysis runs without external inference services.
 
 At last, we have brought those pieces together in one project: InsightIQ, a workflow that takes a dataset from its first inspection to an evidence-backed report.
 
@@ -41,7 +41,6 @@ uv lock --check
 - Ask questions from the supported patterns. InsightIQ shows the calculation and the rows included or excluded; it explains when a question is not supported.
 - Preview cleaning changes before approving them. The uploaded file stays unchanged, and supported operations can be undone.
 - Read rule-based insights and download aggregate Markdown or JSON reports.
-- Optionally enable local Ollama assistance. It is off by default and cannot calculate answers or apply cleaning changes.
 
 Two synthetic CSV fixtures are included for manual exploration and verification. See [`dataset/README.md`](dataset/README.md) for their contents and intended use.
 
@@ -58,19 +57,7 @@ Runtime dependencies are declared in `pyproject.toml` and locked in `uv.lock`:
 | openpyxl | Reading `.xlsx` workbooks |
 | Plotly | Interactive charts |
 
-The `dev` extra adds Pytest and Ruff. Hatchling builds the package. `uv` manages the virtual environment and lockfile; it is a setup tool, not a runtime dependency. Optional AI needs a separate Ollama installation and a compatible model. The rest of the app works without it.
-
-## Optional local AI
-
-AI is off unless you set `INSIGHTIQ_AI_MODEL` and turn it on in the app. To try the Qwen example, install Ollama, then run:
-
-```bash
-ollama pull qwen3:4b-instruct-2507-q4_K_M
-export INSIGHTIQ_AI_MODEL=qwen3:4b-instruct-2507-q4_K_M
-uv run streamlit run src/insightiq/app.py
-```
-
-Keep Ollama running in a separate terminal. In Windows PowerShell, set the variable with `$env:INSIGHTIQ_AI_MODEL="qwen3:4b-instruct-2507-q4_K_M"`. When enabled, the local adapter may send Ollama the question, column names and types, answer aggregates, and limited cleaning-recommendation details. It does not send file bytes or raw rows. Python still performs all calculations and applies cleaning only after approval. See [Milestone 7](milestones/07-ai-adapter-and-model-evaluation.md) for the evaluation and data boundary.
+The `dev` extra adds Pytest and Ruff. Hatchling builds the package. `uv` manages the virtual environment and lockfile; it is a setup tool, not a runtime dependency. Ask Your Data uses a bounded parser and deterministic calculations.
 
 ## How data is handled
 
@@ -89,12 +76,9 @@ src/insightiq/
   questions/             Bounded question parsing and execution
   insights/              Evidence-backed deterministic findings
   reporting/             Structured report building and Markdown/JSON exports
-  ai/                    Optional local model adapter and evaluation helpers
   ui/                    Shared chart styling
 tests/                   Unit and Streamlit workflow tests
 dataset/                 Sample data and its generator
-benchmarks/              Fixed AI question evaluation cases
-scripts/                 Local model evaluation commands
 docs/                    Requirements, architecture, risks, test strategy, evidence
 milestones/              Scope, review status, and evidence for each milestone
 run.sh                   Interactive local setup and developer task launcher

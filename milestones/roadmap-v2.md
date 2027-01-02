@@ -2,15 +2,10 @@
 
 **Status:** Roadmap approved by user. Milestones 1–12 are implemented and published. The public Streamlit Community Cloud demo is live; its tested behavior and remaining host limitations are recorded in the Milestone 12 deployment guide.
 
-## Product and AI boundaries
+## Product boundaries
 
 - Deterministic Python functions remain the authority for profiles, quality findings, cleaning, analysis, and reported values.
-- AI may map natural-language questions to a typed, allow-listed operation; explain already-computed results; and offer advisory cleaning suggestions based on quality metadata.
-- AI must not generate or execute Python, SQL, shell commands, or unrestricted expressions. It must not invent metrics or silently apply cleaning.
-- AI stays optional. The core application and supported analysis must work offline without model weights or a provider key.
-- Default AI evaluation and deployment should be local. Do not send raw rows externally. Any hosted provider must be opt-in, disclose the fields/context transmitted, and require consent.
-- The first candidate benchmark is Qwen3-4B-Instruct-2507 and IBM Granite 3.3 8B Instruct. Both model cards state Apache 2.0 licensing: [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507), [Granite 3.3 8B Instruct](https://huggingface.co/ibm-granite/granite-3.3-8b-instruct). No model is selected for release until measured on the project benchmark. Quantized memory and latency depend on runtime, context length, and hardware and must be measured locally.
-- A local serving option such as Ollama may be evaluated for JSON-schema-constrained output. Application-side schema and allow-list validation is still required; structured output alone is not a safety boundary. See [Ollama structured outputs](https://github.com/ollama/ollama/blob/main/docs/capabilities/structured-outputs.mdx).
+- Ask Your Data uses a bounded parser and deterministic calculations. Query text is never executed as code or SQL.
 
 ## Proposed milestones
 
@@ -42,25 +37,15 @@
 
 **Deliverables:** Question UI, query-plan schema and validator, supported-question guide, and valid/rejected prompt tests.
 
-### Milestone 7 — Optional AI adapter and model evaluation
+### Milestone 7 — Model assistance removal
 
-**Objective:** Add AI assistance without giving the model authority over calculations or data changes.
-
-**Work:** Benchmark Qwen3-4B-Instruct-2507 and Granite 3.3 8B Instruct on a fixed set of representative, ambiguous, unsupported, and adversarial questions. If justified, integrate one model behind an optional adapter for query intent classification, evidence-grounded explanation, and advisory cleaning guidance.
-
-**Technical requirements:** Keep model access behind an interface with timeout, error, and disabled/offline behavior. Prefer local inference. Send only schema, quality findings, and minimized question context; do not send raw rows by default. Validate every proposed operation against the Milestone 6 schema and existing deterministic functions. AI suggestions never mutate data; user approval remains required. Any hosted model path needs explicit consent and disclosure.
-
-**Prerequisites:** Milestone 6 approved; user agrees that AI is optional and local-first. Availability of hardware for local measurements.
-
-**Testing and acceptance:** Record model version, quantization, runtime, hardware, latency, memory, valid-plan rate, correct intent rate, and unsafe/unsupported rejection rate. AI-off behavior must pass the same functional tests. Every accepted plan must pass deterministic validation; no model output can directly produce a calculated answer or apply cleaning.
-
-**Deliverables:** Evaluation report, model decision, optional adapter, prompt/context policy, consent/configuration UI if any external provider is later enabled, and safety/evaluation tests.
+**Status:** Model-backed features and their project files were removed at the user's request. See [the removal record](07-model-assistance-removal.md). Ask Your Data continues to use the deterministic Milestone 6 parser.
 
 ### Milestone 8 — Dashboard UI/UX and themes
 
 **Objective:** Replace the long default dashboard presentation with a clear, responsive interface that supports both first-time and experienced users.
 
-**Work:** Organize the existing workflow into Overview, Explore, Ask, and Clean sections. Add Light, Dark, and System appearance choices. Keep chart styling consistent with explicit light and dark palettes. Preserve all analytical, AI opt-in, download, and cleaning controls.
+**Work:** Organize the existing workflow into Overview, Explore, Ask, and Clean sections. Add Light, Dark, and System appearance choices. Keep chart styling consistent with explicit light and dark palettes. Preserve analytical, download, and cleaning controls.
 
 **Technical requirements:** Keep the analytical modules and session data contract unchanged. Use Streamlit-native navigation and controls, accessible contrast, responsive layout styling, and no new runtime dependency. Theme selection remains session-scoped.
 
@@ -76,11 +61,11 @@
 
 **Work:** Implement bounded checks for notable distributions, missingness, associations, and time behavior where data supports them.
 
-**Technical requirements:** Findings derive from Milestone 5 calculations. Milestone 9 uses deterministic wording. If AI wording is added in a later change, keep it advisory and anchored to a structured finding. Never infer causation from correlation.
+**Technical requirements:** Findings derive from Milestone 5 calculations and use deterministic wording. Never infer causation from correlation.
 
-**Prerequisites:** Milestone 5 approved; Milestone 7 can be complete with AI disabled if model evaluation does not justify integration.
+**Prerequisites:** Milestone 5 approved; findings use the deterministic calculations.
 
-**Testing and acceptance:** Each finding includes evidence, method, columns, and limitations. Include positive, negative, and unsuitable-data fixtures. Verify AI explanations cannot add claims beyond supplied evidence.
+**Testing and acceptance:** Each finding includes evidence, method, columns, and limitations. Include positive, negative, and unsuitable-data fixtures.
 
 **Deliverables:** Insights module and UI, documented rule set, evidence examples, and tests.
 
@@ -102,7 +87,7 @@
 
 **Objective:** Resolve release-blocking correctness, security, privacy, performance, and usability issues.
 
-**Work:** Verify the full upload-to-analysis-to-report flow, 10 MiB boundary behavior, invalid uploads, session reset, manual and automated cleaning, question handling, model-off behavior, and optional AI consent boundary.
+**Work:** Verify the full upload-to-analysis-to-report flow, 10 MiB boundary behavior, invalid uploads, session reset, manual and automated cleaning, and deterministic question handling.
 
 **Technical requirements:** Use representative narrow and wide data, measure peak memory and latency, review dependencies and secret handling, and record known limitations. Do not claim host-side deletion without evidence.
 
@@ -116,13 +101,13 @@
 
 **Objective:** Make the verified product installable and demonstrable.
 
-**Work:** Finalize setup and usage docs, architecture, supported questions, AI behavior, limitations, deployment configuration, and live demo checks.
+**Work:** Finalize setup and usage docs, architecture, supported questions, limitations, deployment configuration, and live demo checks.
 
 **Technical requirements:** Keep secrets outside the repository. Verify host session isolation, temporary storage, resource limits, outbound network behavior, and privacy terms. Document host-side limits accurately.
 
-**Prerequisites:** Milestone 11 approved; selected host and AI deployment mode reviewed.
+**Prerequisites:** Milestone 11 approved; selected host reviewed.
 
-**Testing and acceptance:** Clean setup succeeds; live representative workflow works; documented privacy, AI, and performance behavior matches observation.
+**Testing and acceptance:** Clean setup succeeds; live representative workflow works; documented privacy and performance behavior matches observation.
 
 **Deliverables:** Release documentation, deployed demo or explicit deployment blocker, sample artifacts, and Ship evidence.
 
@@ -148,8 +133,4 @@
 
 ## Risks to carry forward
 
-- Models can misread intent or produce plausible but invalid plans. Strict validation and deterministic execution remain mandatory.
-- Local models increase install complexity and memory use. Keep them optional and compare against a no-model baseline.
-- External inference conflicts with session-only privacy unless context is minimized and consent is explicit.
 - The 10 MiB file cap does not constrain expanded DataFrame memory. Measure on representative near-limit data before claiming responsiveness.
-- Rule-based cleaning remains the dependable baseline; AI must not silently replace its explainable behavior.

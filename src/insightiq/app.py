@@ -3,16 +3,12 @@
 from __future__ import annotations
 
 import json
-import os
 
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from insightiq.ai.advisory import OllamaEvidenceAdvisor
-from insightiq.ai.ollama import AIAdapterError, OllamaQuestionClassifier
-from insightiq.ai.question_resolution import resolve_question
 from insightiq.analysis.engine import (
     AnalysisError,
     category_summary,
@@ -39,7 +35,7 @@ from insightiq.ingestion.loader import (
 from insightiq.insights.engine import INSIGHT_RULE_VERSION, generate_insights
 from insightiq.profiling.engine import profile_dataframe
 from insightiq.quality.engine import investigate_quality
-from insightiq.questions.engine import QuestionError, execute_question
+from insightiq.questions.engine import QuestionError, execute_question, parse_question
 from insightiq.reporting.engine import (
     build_session_report,
     report_json_bytes,
@@ -59,7 +55,6 @@ AUTO_PREVIEW_KEY = "insightiq_auto_cleaning_preview"
 DERIVED_CACHE_KEY = "insightiq_derived_cache"
 QUESTIONS_KEY = "insightiq_question_answer"
 QUESTION_TEXT_KEY = "insightiq_question_text"
-AI_CLEANING_GUIDANCE_KEY = "insightiq_ai_cleaning_guidance"
 
 
 def clear_dataset() -> None:
@@ -76,7 +71,6 @@ def clear_dataset() -> None:
         DERIVED_CACHE_KEY,
         QUESTIONS_KEY,
         QUESTION_TEXT_KEY,
-        AI_CLEANING_GUIDANCE_KEY,
         "insightiq_report_version",
     ):
         st.session_state.pop(key, None)
@@ -945,29 +939,10 @@ def main() -> None:
 
         with navigation[2]:
             st.subheader("Ask your data")
-            configured_ai_model = os.environ.get("INSIGHTIQ_AI_MODEL", "").strip()
-            local_classifier = None
-            local_advisor = None
-            if configured_ai_model:
-                use_local_ai = st.checkbox(
-                    "Enable optional local AI for explanations and cleaning guidance",
-                    value=False,
-                    key="insightiq_use_local_ai",
-                )
-                st.caption(
-                    "When enabled, the question and column names/types, computed answer summaries, "
-                    "and cleaning recommendation metadata may go to the configured Ollama service "
-                    "on this computer. Raw dataset rows and file bytes are never included. "
-                    "Calculations and cleaning operations remain deterministic."
-                )
-                if use_local_ai:
-                    local_classifier = OllamaQuestionClassifier(configured_ai_model)
-                    local_advisor = OllamaEvidenceAdvisor(local_classifier)
-            else:
-                st.caption(
-                    "This version answers exact, reproducible question patterns. Optional local AI "
-                    "is off because INSIGHTIQ_AI_MODEL is not configured."
-                )
+            st.caption(
+                "Answers use supported, reproducible question patterns and deterministic "
+                "calculations."
+            )
             with st.expander("Question examples"):
                 st.markdown(
                     "- `count rows by region`\n"
@@ -990,25 +965,10 @@ def main() -> None:
             )
             if question_row[1].button("Get answer", key="insightiq_ask_question", type="primary"):
                 try:
-                    resolution = resolve_question(
-                        question,
-                        analysis_frame,
-                        local_classifier=local_classifier,
-                    )
-                    answer = execute_question(analysis_frame, resolution.plan, source_choice)
-                    highlight = None
-                    if local_advisor is not None:
-                        try:
-                            highlight = local_advisor.highlight_answer(answer)
-                        except AIAdapterError:
-                            st.warning(
-                                "Local AI explanation is unavailable. "
-                                "The deterministic answer is shown."
-                            )
+                    plan = parse_question(question, analysis_frame)
+                    answer = execute_question(analysis_frame, plan, source_choice)
                     st.session_state[QUESTIONS_KEY] = {
                         "answer": answer,
-                        "ai_highlight": highlight,
-                        "interpretation_source": resolution.source,
                         "question": question.strip(),
                         "generation": generation,
                         "version": analysis_version,
@@ -1027,17 +987,11 @@ def main() -> None:
                 if analysis_version == "original" or saved_answer["revision"] == revision:
                     answer = saved_answer["answer"]
                     st.info(answer.summary)
-                    if saved_answer.get("ai_highlight") is not None:
-                        st.success(saved_answer["ai_highlight"].text)
-                        st.caption(
-                            "The highlighted statement was rendered from a verified row in the "
-                            "deterministic result."
-                        )
                     st.caption(
                         f"Source: {answer.source_version} · Method: {answer.method} · "
                         f"Rows used: {answer.valid_rows:,} · "
                         f"Rows excluded: {answer.excluded_rows:,} · "
-                        f"Question interpretation: {saved_answer['interpretation_source']}"
+                        "Question interpretation: deterministic"
                     )
                     st.caption(answer.limitations)
                     if answer.result_rows:
@@ -1088,50 +1042,9 @@ def main() -> None:
             st.subheader("Automated cleaning recommendations")
             st.caption(
                 "Recommendations use deterministic, explainable rules on this session's data. "
-                "No external AI service receives the dataset. "
                 "Review each suggestion before previewing."
             )
             recommendations = build_recommendations(frame, quality=quality)
-            if local_advisor is not None:
-                if st.button(
-                    "Prioritize existing recommendations with local AI",
-                    key="insightiq_ai_cleaning_guidance_button",
-                ):
-                    try:
-                        priority = local_advisor.prioritize_cleaning(recommendations)
-                        st.session_state[AI_CLEANING_GUIDANCE_KEY] = {
-                            "generation": generation,
-                            "revision": analysis_revision,
-                            "item_ids": priority.item_ids,
-                        }
-                    except AIAdapterError:
-                        st.session_state.pop(AI_CLEANING_GUIDANCE_KEY, None)
-                        st.warning(
-                            "Local AI guidance is unavailable. The deterministic recommendations "
-                            "remain available."
-                        )
-                guidance = st.session_state.get(AI_CLEANING_GUIDANCE_KEY)
-                if (
-                    guidance
-                    and guidance["generation"] == generation
-                    and guidance["revision"] == analysis_revision
-                ):
-                    labels = {
-                        f"suggestion:{index}": suggestion["label"]
-                        for index, suggestion in enumerate(recommendations["suggestions"])
-                    }
-                    labels.update(
-                        {
-                            f"review_note:{index}": f"Manual review — {note['column']}"
-                            for index, note in enumerate(recommendations["review_notes"])
-                        }
-                    )
-                    st.caption(
-                        "AI review order uses existing deterministic suggestions and review notes. "
-                        "It cannot add or apply a cleaning operation."
-                    )
-                    for index, item_id in enumerate(guidance["item_ids"], start=1):
-                        st.markdown(f"{index}. {labels[item_id]}")
             selected_steps: list[dict[str, object]] = []
             for suggestion in recommendations["suggestions"]:
                 checked = st.checkbox(

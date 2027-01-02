@@ -17,7 +17,7 @@
 
 ## Engineering
 
-- Keep presentation, ingestion, profiling, quality, cleaning, analysis, questions, insights, reporting, and optional AI responsibilities separate.
+- Keep presentation, ingestion, profiling, quality, cleaning, analysis, questions, insights, and reporting responsibilities separate.
 - Prefer Python, Streamlit, Pandas, NumPy, Plotly, Pytest, Ruff, and uv where they fit. Add dependencies only for an identified need.
 - Use focused functions, clear names, type hints where useful, and explicit error handling.
 - Do not add tests unless requested by the user or required by an agreed milestone. Once testing work is authorized, prioritize deterministic unit and workflow tests for analytical behavior.

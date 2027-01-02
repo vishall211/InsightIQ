@@ -17,7 +17,7 @@ Provide a small, explainable set of cleaning operations that users preview and a
 - Never remove outlier candidates automatically.
 - Export the cleaned frame as CSV while the session is active; original download remains available.
 - Keep original and all cleaning state in Streamlit session state only.
-- Automatically prepare deterministic recommendations from current quality findings and conservative data rules. Recommendations are rule based; no external AI service receives session data.
+- Automatically prepare deterministic recommendations from current quality findings and conservative data rules. Recommendations are rule based and stay within the application session.
 - Users may deselect individual suggestions, preview the remaining combined plan, apply the whole plan in one approval, or discard it. Automated and manual controls remain available.
 - Category spelling recommendations use Unicode normalization, trim, and case folding to identify variants; the most frequent spelling is proposed as canonical. Exact duplicates created by accepted normalization are detected later in the simulated plan.
 - Fill recommendations use numeric median, datetime mode, or low-cardinality text mode only when missingness is at most 50%. Outliers and high-missingness/high-cardinality fields remain review-only.
@@ -31,7 +31,7 @@ Provide a small, explainable set of cleaning operations that users preview and a
 - [x] Reject leaves working data unchanged; undo restores previous data and history.
 - [x] Original download/dataframe remain unchanged after one or more operations.
 - [x] Cleaned CSV download matches the approved working copy.
-- [x] Automated suggestions explain each operation and identify review-only findings; no external model receives data.
+- [x] Automated suggestions explain each operation and identify review-only findings; no session data is sent to external services.
 - [x] A selected multi-operation plan is previewed sequentially and applied as one history entry only after explicit approval.
 - [x] Unit and Streamlit workflow tests cover manual and automated preview, rejection/discard, application, undo, and original preservation.
 - [x] Ruff, tests, and app checks pass.

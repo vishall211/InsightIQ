@@ -18,7 +18,7 @@ Use small, hand-verifiable fixtures for numeric, categorical, and date fields; e
 4. A rejected operation has no effect; undo restores the previous working state for supported operations.
 5. Query plans cannot invoke arbitrary code or reference missing columns.
 6. Unsupported questions return no invented values.
-7. Dataset contents are not written to logs, persistent stores, or external AI without consent.
+7. Dataset contents are not written to logs, persistent stores, or external services.
 8. Session reset removes application-owned dataset state.
 9. Report results agree with the corresponding in-app results.
 10. Reports contain aggregate results and operation metadata, never source row records or uploaded bytes; clearing the dataset removes report controls.

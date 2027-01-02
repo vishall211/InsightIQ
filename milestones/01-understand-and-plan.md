@@ -27,8 +27,8 @@ Turn the InsightIQ brief and user decisions into a testable first-release specif
 ## Acceptance criteria
 
 - First-release user workflow, data contract, feature boundaries, and explicit non-goals are documented.
-- Session lifecycle, upload constraints, external AI consent boundary, and analytical evidence requirements are documented.
-- Architecture separates UI, data processing, cleaning, analytics, optional AI, and reporting responsibilities.
+- Session lifecycle, upload constraints, and analytical evidence requirements are documented.
+- Architecture separates UI, data processing, cleaning, analytics, and reporting responsibilities.
 - Dependencies are justified or explicitly deferred.
 - Test strategy defines test layers, representative edge cases, invariants, and performance measurement approach.
 - Risks and unresolved release decisions are visible.

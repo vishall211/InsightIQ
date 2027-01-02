@@ -9,9 +9,9 @@ Make InsightIQ easy to install and explain how the selected host will handle acc
 
 ## Acceptance criteria
 
-- [x] Document setup, dependencies, project structure, supported questions, optional AI, and local data handling in the README.
+- [x] Document setup, dependencies, project structure, supported questions, and local data handling in the README.
 - [x] Select a host and decide whether the app will be public or private.
-- [x] Keep secrets out of Git and leave AI off in the hosted app.
+- [x] Keep credentials out of Git; the hosted app needs no model-service secrets.
 - [x] Document the host's published resource and privacy information, the app's session and network behavior, and what remains unknown.
 - [x] Confirm that the host installs the locked dependencies and starts `src/insightiq/app.py` with Python 3.12.
 - [x] Deploy the public app and test the upload-to-report workflow, including reset.
@@ -29,7 +29,7 @@ Uploads are sent to Streamlit's infrastructure for processing. InsightIQ keeps d
 
 Community Cloud says apps may hibernate after 12 hours without traffic. Its published CPU and memory ranges are approximate and can change; check actual behavior after deployment. Review Streamlit's current [trust and security information](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/trust-and-security) and [privacy notice](https://streamlit.io/privacy-policy) before inviting users.
 
-In deterministic mode, InsightIQ makes no outbound model requests. The optional Ollama adapter is off unless a model is configured and the user enables it in the app; it only accepts loopback HTTP. In a Cloud app, loopback points to the hosted container, not the developer's computer, so the local Ollama service is unavailable. No remote model provider is configured. This code review does not establish Community Cloud's general network-egress behavior.
+InsightIQ has no model-service integration and makes no model requests. Ask Your Data uses deterministic parsing and calculation functions. This code review does not establish Community Cloud's general network-egress behavior.
 
 No credentials are needed for the current app. Local `.env` files are excluded from Git. If a future integration needs credentials, use the host's [secrets settings](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
 
@@ -40,7 +40,7 @@ No credentials are needed for the current app. Local `.env` files are excluded f
 | 01 | Approved scope, requirements, and risk record | Planning record reviewed |
 | 02–03 | Ingestion, profiling, and quality tests; synthetic fixtures | CSV/Excel, upload limits, profiles, and findings pass |
 | 04–05 | Cleaning and analysis tests; AppTest workflows | Preview, approval, undo, calculations, and correlation edge cases pass |
-| 06–08 | Question, AI, and UI tests; local browser check | Supported/rejected questions, AI-off behavior, themes, and Ask navigation pass |
+| 06–08 | Question and UI tests; local browser check | Supported/rejected questions, themes, and Ask navigation pass |
 | 09–10 | Insight and report tests | Finding evidence and aggregate-only report exports pass |
 | 11 | Full workflow, boundary checks, and near-limit measurements | Existing release evidence reviewed; current suite passes |
 | 12 | Documentation, package build, local runtime checks, Cloud build, and live workflow | Local checks and synthetic hosted workflow passed; host retention and screen-reader behavior remain unverified |
@@ -61,7 +61,7 @@ Ruff lint and formatting checks passed; `uv lock --check` resolved 64 packages a
 
 ## Hosted deployment evidence
 
-The public app is [https://insightsiq.streamlit.app/](https://insightsiq.streamlit.app/). The Cloud build log identified the repository, `main` branch, and entrypoint; synced dependencies with `uv-sync` from `uv.lock`; and reported the app server listening on port 8501. Advanced settings used Python 3.12 and no secrets. The UI confirmed AI was off because no model was configured.
+The public app is [https://insightsiq.streamlit.app/](https://insightsiq.streamlit.app/). The Cloud build log identified the repository, `main` branch, and entrypoint; synced dependencies with `uv-sync` from `uv.lock`; and reported the app server listening on port 8501. Advanced settings used Python 3.12 and no secrets. The UI uses deterministic question handling; no external inference service is configured.
 
 Using the synthetic fixture, the live test checked preview and profile, quality findings, charts, grouped Ask results, monthly and numeric analysis, duplicate-removal preview and approval, undo, Markdown and JSON report downloads, and dataset reset. A second app session opened without the fixture. The report JSON included aggregate profile values, including single-occurrence category values, but not full source rows or upload bytes. The app's report is therefore not necessarily free of user-provided text.
 

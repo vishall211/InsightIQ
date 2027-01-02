@@ -16,7 +16,6 @@ Streamlit UI
     -> deterministic insight rules
     -> report/export builders
 
-Optional AI adapter: question interpretation/explanation only, behind consent and configuration.
 ```
 
 ## Implemented repository layout
@@ -32,12 +31,9 @@ src/insightiq/
   questions/             # bounded question parsing and execution
   insights/              # deterministic finding rules
   reporting/             # structured reports and Markdown/JSON exports
-  ai/                    # optional local adapter and evaluation helpers
   ui/                    # shared chart styling
 tests/                   # unit and Streamlit workflow tests
 dataset/                 # sample CSV and generator
-benchmarks/              # fixed AI question cases
-scripts/                 # local model evaluation commands
 docs/                    # requirements, architecture, risks, test strategy, evidence
 milestones/              # milestone scope, review status, and evidence
 ```
@@ -52,18 +48,16 @@ milestones/              # milestone scope, review status, and evidence
 - Pytest + Ruff: development-only automated tests, linting, and formatting.
 - Hatchling: Python package build backend.
 - `uv`: development environment and lockfile management; `uv.lock` pins the resolved environment.
-- Ollama: optional separately installed local model runtime, not required by the application dependencies.
 - DuckDB: defer unless a measured use case requires SQL querying or performance beyond Pandas; avoid duplicating calculation paths initially.
 - Pandera: defer until declared schemas or reusable schema validation are a real requirement; inferred profiling is not the same as schema validation.
 - SQLite: omit from first release because data and operation history must not persist. Revisit only for non-sensitive durable metadata with a separate privacy decision.
 - scikit-learn: defer until a specific, validated ML feature is selected; statistical outlier flags and deterministic insights do not require it.
-- AI provider SDK: optional, isolated adapter only; core app must function without it.
 
 ## Data ownership and isolation
 
 Each Streamlit session owns a session-state object containing source bytes, parsed original, working copy, findings, operation history, and transient results. Modules receive explicit data objects and return results rather than storing global mutable data. No database or local upload directory is used. Reset clears session state. Avoid caching dataset content across sessions; any cache added later must be keyed and scoped with explicit privacy review.
 
-The Ask Your Data path in Milestone 6 recognizes documented deterministic patterns and creates a typed plan containing column positions, a closed operation/aggregation, and a bounded result count. The optional Milestone 7 Ollama classifier runs only after that parser declines a question and only when a model is configured and the user enables the session checkbox. It is restricted to loopback and may receive the question and column names/types, computed answer aggregates, or minimized deterministic recommendation metadata. It never receives raw rows or file bytes. Proposed plans pass deterministic validation and question-grounding checks before execution. Model-selected answer highlights must identify an existing result row and any highest/lowest claim is checked against the result values. Cleaning guidance may only reorder existing deterministic suggestions and review notes. Disabled, offline, rejected, and malformed cases preserve deterministic behavior. Query text is never evaluated as code or SQL; answers and selected source version are held in the active session.
+The Ask Your Data path recognizes documented deterministic patterns and creates a typed plan containing column positions, a closed operation/aggregation, and a bounded result count. Unsupported or ambiguous questions are rejected with a helpful message. Query text is never evaluated as code or SQL; answers and selected source version are held in the active session.
 
 The Milestone 9 insight engine is a pure function over one selected dataset version. It emits a typed finding contract with a stable rule and finding ID, source version and revision, positional column references, aggregated evidence, method, threshold, and limitations. Findings are cached only in Streamlit session state by upload generation, source version, working revision, and rule version. The engine does not mutate the source dataframe or call an AI model. Its five rule families reuse the existing Pearson, UTC monthly trend, Tukey, profile, and high-cardinality definitions where applicable.
 
@@ -75,7 +69,7 @@ The hosting platform may maintain infrastructure logs or temporary process memor
 
 - Treat uploads as hostile input. Check size before parser invocation, restrict formats, use maintained parsers, avoid macro/formula execution, and catch parser exceptions.
 - Do not expose general-purpose evaluators. Query plans contain only operation enums, validated column names, and typed parameters.
-- Minimize external model context and require explicit per-session consent before transmission.
+- Do not send session data to external services.
 - Redact secrets and avoid logging filenames/content where unnecessary.
 - Pin dependencies and review parser advisories before release.
 
@@ -85,4 +79,4 @@ The 10 MiB file cap is the initial resource boundary, not a guarantee for every 
 
 ## Deployment posture
 
-InsightIQ is deployed as a public demo on Streamlit Community Cloud, with session-local state, no durable dataset store, and external AI disabled by default. A synthetic live check confirmed a separate app session opened without another session's dataset. Host-side memory, logs, backups, deletion timing, resource guarantees, and general network egress remain outside the checks completed so far; see the [deployment guide](deployment.md).
+InsightIQ is deployed as a public demo on Streamlit Community Cloud, with session-local state, no durable dataset store, and no external inference integration. A synthetic live check confirmed a separate app session opened without another session's dataset. Host-side memory, logs, backups, deletion timing, resource guarantees, and general network egress remain outside the checks completed so far; see the [deployment guide](deployment.md).

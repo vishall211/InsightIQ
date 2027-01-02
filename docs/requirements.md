@@ -4,7 +4,7 @@ Status: First-release planning baseline, updated with the Milestone 9 insight co
 
 ## Product outcome
 
-InsightIQ helps a user move from a local dataset to a defensible analysis. Deterministic code performs calculations. Explanations and optional language-model assistance never replace or invent calculated results. Users approve meaningful data changes.
+InsightIQ helps a user move from a local dataset to a defensible analysis. Deterministic code performs calculations and reports the evidence. Users approve meaningful data changes.
 
 ## Users and primary workflow
 
@@ -26,9 +26,8 @@ The first release targets an individual analyst, researcher, student, or busines
 - CSV: detect common UTF-8 encodings, report decoding or parsing failures, and do not silently discard malformed rows. Preserve source column names; disambiguate duplicate names internally while reporting the issue.
 - Excel: enumerate visible worksheets and analyze one selected sheet at a time. Do not execute formulas or macros. Formula cells are read as cached values where available; missing cached values remain missing. Hidden sheets are not offered by default.
 - No fixed row or column cap is asserted before performance measurement. Parsing must be bounded by file size, fail gracefully on resource pressure, and show progress where practical.
-- Keep source bytes, parsed original, working copy, profiles, operation history, and generated report data in the active application session. Do not write them to application-managed disk, database, logs, telemetry, or external AI services by default.
+- Keep source bytes, parsed original, working copy, profiles, operation history, and generated report data in the active application session. Do not write them to application-managed disk, database, logs, telemetry, or external services.
 - Clear all session-owned dataset state on explicit reset and when the session ends. The UI must explain that session lifetime depends on the hosting platform and must not promise immediate physical erasure from host infrastructure.
-- External AI is disabled unless configured and explicitly enabled by the user. Before any data is sent, explain what fields/context are transmitted and request consent. Do not send raw rows by default; use minimized schema/question context.
 
 ## Functional requirements
 
@@ -63,7 +62,7 @@ The first release targets an individual analyst, researcher, student, or busines
 - Analytical plans resolve to allow-listed operations and column references. No arbitrary Python, SQL, shell, or expression execution.
 - Each answer shows calculation, filters/grouping, values and relevant caveats. LLM may parse/rephrase only; deterministic code computes and validates results.
 - Automated insights use a documented bounded rule set. Each finding includes title, evidence, columns, method, implication phrased cautiously, and limitations. Correlation is not presented as causation.
-- Milestone 9 insight thresholds are fixed and visible in findings: missingness reports the two highest nonzero shares over total rows; Tukey outlier candidates require at least four finite numeric observations; Pearson associations require at least 30 paired finite values and |r| ≥ 0.70; category concentration requires at least 20 non-missing values and a leading share ≥ 80% while excluding identifier-like high-cardinality fields; monthly row volume requires at least three observed UTC months and a peak ≥ 1.5 times their median count. Each family returns at most two findings. The Overview can analyze the uploaded original or current working version. Model-generated insight claims are not used.
+- Milestone 9 insight thresholds are fixed and visible in findings: missingness reports the two highest nonzero shares over total rows; Tukey outlier candidates require at least four finite numeric observations; Pearson associations require at least 30 paired finite values and |r| ≥ 0.70; category concentration requires at least 20 non-missing values and a leading share ≥ 80% while excluding identifier-like high-cardinality fields; monthly row volume requires at least three observed UTC months and a peak ≥ 1.5 times their median count. Each family returns at most two findings. The Overview can analyze the uploaded original or current working version. Findings use deterministic wording.
 
 ### Reports and exports
 
@@ -74,7 +73,7 @@ The first release targets an individual analyst, researcher, student, or busines
 ## Non-functional and operational requirements
 
 - Python modular architecture; type hints and focused functions; pinned, justified dependencies; Ruff and Pytest.
-- Core analytics work without an external AI key or network access.
+- Core analytics work without external service credentials or network access.
 - No secrets in source control; no sensitive data in logs; dependency and upload parsing risks reviewed.
 - Public repository includes README, AGENTS.md, .gitignore, pyproject.toml, .env.example, LICENSE, src/, tests/, and docs/.
 - Deployment is a public demo, not a multi-tenant production service. Hosting must be evaluated for session isolation, ephemeral storage, resource limits, privacy disclosures, and secrets handling before release.

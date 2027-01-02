@@ -309,8 +309,7 @@ def test_session_report_source_switch_exports_and_reset() -> None:
     assert len(app.get("download_button")) == 0
 
 
-def test_end_to_end_clean_ask_report_and_reset_with_ai_disabled(monkeypatch) -> None:
-    monkeypatch.setenv("INSIGHTIQ_AI_MODEL", "qwen3:4b-instruct-2507-q4_K_M")
+def test_end_to_end_clean_ask_report_and_reset() -> None:
     app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
     original_bytes = b"region,revenue,amount\nEast,10,1\nEast,30,\nWest,20,3\nWest,20,3\n"
     app.get("file_uploader")[0].upload("e2e.csv", original_bytes, "text/csv").run()
@@ -327,12 +326,6 @@ def test_end_to_end_clean_ask_report_and_reset_with_ai_disabled(monkeypatch) -> 
 
     app.session_state["insightiq_navigation"] = "Ask"
     app.run()
-    ai_toggle = next(
-        checkbox
-        for checkbox in app.checkbox
-        if checkbox.label == "Enable optional local AI for explanations and cleaning guidance"
-    )
-    assert ai_toggle.value is False
     next(
         widget
         for widget in app.text_input
@@ -341,7 +334,6 @@ def test_end_to_end_clean_ask_report_and_reset_with_ai_disabled(monkeypatch) -> 
     next(button for button in app.button if button.label == "Get answer").click().run()
     assert not app.exception
     saved_answer = app.session_state["insightiq_question_answer"]
-    assert saved_answer["interpretation_source"] == "deterministic"
     assert saved_answer["answer"].result_rows == [
         {"group": "East", "value": 20.0},
         {"group": "West", "value": 20.0},

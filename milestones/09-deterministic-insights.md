@@ -26,9 +26,9 @@ Each finding will use a typed record with a stable ID, kind, title, deterministi
 
 Insight generation must be a pure function. It will not mutate the original or working dataset. The UI will default to the current working copy and let the user switch to the uploaded original. A source change or accepted cleaning revision must refresh the findings for that version.
 
-### AI boundary
+### Wording boundary
 
-Milestone 09 will not use a language model to write, rewrite, or augment insight claims. The UI wording will come from deterministic templates and structured evidence. This keeps the evidence boundary testable and prevents unsupported text from entering the finding list. Existing Milestone 07 AI question highlights remain subject to their current evidence validation and regression tests. No new AI call or dependency is planned for this milestone.
+Milestone 09 uses deterministic templates and structured evidence for insight wording. This keeps the evidence boundary testable and prevents unsupported text from entering the finding list. Insight generation makes no external inference requests.
 
 ## Technical plan
 
@@ -53,7 +53,7 @@ Milestone 09 will not use a language model to write, rewrite, or augment insight
 - [x] Findings do not mutate the input dataframe. The finding contract contains aggregated evidence and no row records.
 - [x] Original and current working versions produce findings for the selected version. Working revisions refresh cached findings. Switching versions does not mutate data.
 - [x] The Overview shows evidence and limitations and has a clear no-findings state. Manual browser review at 390 × 844 confirmed readable finding cards and expanded evidence in Light and Dark themes.
-- [x] No model-generated wording or unsupported claim appears in the insight list. Existing Milestone 07 AI tests pass.
+- [x] No unsupported claim appears in the insight list.
 - [x] The sample dataset completes the workflow with findings that match independent calculations.
 - [x] Full Pytest, Ruff, formatting, and diff checks pass. No dependency was added.
 - [x] The uv lock check passes using the project-local executable.
@@ -63,7 +63,7 @@ Milestone 09 will not use a language model to write, rewrite, or augment insight
 - Unit tests for every family, threshold boundary, deterministic tie ordering, evidence fields, duplicate labels, no-candidate cases, and input immutability.
 - AppTest coverage for source selection, empty and populated insight lists, source-version correctness, revision refresh, and responsive content availability.
 - Full sample-dataset verification against independent Pandas calculations for missingness, Tukey candidate counts, correlations, category concentration, and monthly peak thresholds.
-- Existing Ask Your Data and M7 advisory tests remain regression coverage. M9 will not route findings through a model.
+- Existing Ask Your Data tests remain regression coverage. M9 does not route findings through an external service.
 
 ## Deliverables
 

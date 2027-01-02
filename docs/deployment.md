@@ -2,7 +2,7 @@
 
 ## Status
 
-InsightIQ is deployed on [Streamlit Community Cloud](https://insightsiq.streamlit.app/) from `vishall211/InsightIQ`, branch `main`, entrypoint `src/insightiq/app.py`. The app is public. It was launched with Python 3.12, no secrets, and optional AI left off. The live checks below used only the synthetic fixture in `dataset/`.
+InsightIQ is deployed on [Streamlit Community Cloud](https://insightsiq.streamlit.app/) from `vishall211/InsightIQ`, branch `main`, entrypoint `src/insightiq/app.py`. The app is public. It was launched with Python 3.12 and no secrets. The live checks below used only the synthetic fixture in `dataset/`.
 
 ## Build configuration
 
@@ -18,11 +18,9 @@ Anyone who opens the public app can upload a CSV or Excel file. Those files are 
 
 Streamlit documents that Community Cloud apps may hibernate after 12 hours without traffic. Its published CPU and memory ranges are approximate and may change; measure the deployed app rather than treating them as guarantees. See [app management and resource limits](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app).
 
-## AI and network behavior
+## Question handling and network behavior
 
-Leave `INSIGHTIQ_AI_MODEL` unset on Community Cloud. Deterministic Ask Your Data works without AI. If AI is enabled, the current adapter only accepts a loopback Ollama address; on Cloud, that address refers to the hosted container, not your computer. The app has no remote model endpoint configured. The app makes no outbound model requests in deterministic mode. This code review does not establish the host's general outbound network behavior.
-
-No hosted credentials are needed. Keep local `.env` files out of Git. If a future integration needs credentials, use the selected platform's secrets settings; do not put secrets in the repository. See [Community Cloud secrets management](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
+Ask Your Data uses the documented parser and deterministic calculation functions. Question text and analysis results stay within the application; no external inference credentials or runtime are needed.
 
 ## Live checks
 
@@ -36,4 +34,4 @@ The deployed workflow was exercised with [`insightiq_validation_sample.csv`](../
 - Clear dataset returned the first test session to the upload screen. A separate fresh browser session also opened without the fixture, while the original test session still held its data.
 - A keyboard smoke check covered upload activation with Space, dataset loading, tab navigation, and Ask submission. A screen-reader audit and broad cross-browser accessibility review were not performed.
 
-The live page showed optional AI off because `INSIGHTIQ_AI_MODEL` is not configured. The build log recorded dependency installation from `uv.lock` and successful server startup. These checks establish the observed app behavior during this test, not a host guarantee. We did not verify process-memory lifetime, infrastructure logs, backups, deletion timing, service-level resource limits, or general network egress. Do not use this public demo for sensitive datasets. Review Streamlit's current [trust and security information](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/trust-and-security) and [privacy notice](https://streamlit.io/privacy-policy) before inviting others.
+The build log recorded dependency installation from `uv.lock` and successful server startup. These checks establish the observed app behavior during this test, not a host guarantee. We did not verify process-memory lifetime, infrastructure logs, backups, deletion timing, service-level resource limits, or general network egress. Do not use this public demo for sensitive datasets. Review Streamlit's current [trust and security information](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/trust-and-security) and [privacy notice](https://streamlit.io/privacy-policy) before inviting others.

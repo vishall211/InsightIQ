@@ -21,7 +21,7 @@ Use this folder to track each milestone from planning through review and publica
 | 04 | Controlled data cleaning | Approved and pushed (`43198dc`) | [04-controlled-cleaning.md](04-controlled-cleaning.md) |
 | 05 | Deterministic analysis and visualizations | Approved and pushed (`ab1e0ad`) | [05-analysis-and-visualizations.md](05-analysis-and-visualizations.md) |
 | 06 | Bounded Ask Your Data | Approved and pushed (`3551d3d`, phrasing fix `70d315b`) | [06-bounded-ask-your-data.md](06-bounded-ask-your-data.md) |
-| 07 | Optional AI adapter and model evaluation | Approved and pushed (`5cb59fa`) | [07-ai-adapter-and-model-evaluation.md](07-ai-adapter-and-model-evaluation.md) |
+| 07 | Model assistance removal | Removed from source, configuration, docs, and tests; 116 tests and lint/format checks pass | [07-model-assistance-removal.md](07-model-assistance-removal.md) |
 | 08 | Dashboard UI/UX and themes | Approved and pushed (`0932c30`, navigation fix `70d315b`) | [08-dashboard-ui-ux.md](08-dashboard-ui-ux.md) |
 | 09 | Deterministic insights | Approved and pushed (`22b2e27`) | [09-deterministic-insights.md](09-deterministic-insights.md) |
 | 10 | Session report and exports | Approved and pushed (`4fef259`) | [10-session-reports.md](10-session-reports.md) |
@@ -30,6 +30,6 @@ Use this folder to track each milestone from planning through review and publica
 
 ## Proposed roadmap
 
-Milestones 5–13 follow the user-approved [Updated Roadmap](roadmap-v2.md). Milestone 7 evaluates local model assistance after the deterministic question contract; current work is tracked in its [milestone record](07-ai-adapter-and-model-evaluation.md).
+Milestones 5–13 follow the user-approved [Updated Roadmap](roadmap-v2.md). Milestone 7 records removal of model-backed features; the deterministic question contract remains in Milestone 6.
 
 Update this index whenever milestone status changes. Supporting requirements, architecture, test strategy, and risk documents currently live in `docs/` and are linked from milestone records. The milestone record is authoritative for progress and approval status.
