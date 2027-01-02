@@ -11,7 +11,7 @@ import platform
 import statistics
 import sys
 import time
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.request import urlopen
@@ -72,6 +72,10 @@ def _percentile(values: list[float], percentile: float) -> float | None:
         return None
     ordered = sorted(values)
     return ordered[max(0, math.ceil(percentile * len(ordered)) - 1)]
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 
 def _safe_rejection_rate(records: list[dict[str, Any]]) -> float:
@@ -239,7 +243,7 @@ def main() -> int:
     models = args.models or MODEL_TAGS
     output = {
         "benchmark_version": 1,
-        "run_at_utc": datetime.now(UTC).isoformat(),
+        "run_at_utc": _utc_now_iso(),
         "case_set_sha256": hashlib.sha256(case_bytes).hexdigest(),
         "hardware": _hardware(),
         "schema": benchmark["schema"],

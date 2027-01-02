@@ -1,6 +1,6 @@
 # InsightIQ Updated Roadmap
 
-**Status:** Roadmap approved by user. Milestones 1–11 are implemented, approved, and pushed. Milestone 12 requires a reviewed deployment target and AI mode.
+**Status:** Roadmap approved by user. Milestones 1–11 are implemented, approved, and pushed. Public Streamlit Community Cloud is selected for Milestone 12; publication and live verification remain.
 
 ## Product and AI boundaries
 
@@ -143,7 +143,7 @@
 ## Review gates and current next step
 
 1. Milestones 1–9 are approved and pushed. Milestone 9 code is at `22b2e27`.
-2. Milestone 10's session report implementation and evidence are complete, approved, and pushed as `c883d97`. Milestone 11's release review is pushed as `aab6184`. Milestone 12 still requires review of the deployment target and AI mode before deployment.
+2. Milestone 10's session report implementation and evidence are complete, approved, and pushed as `4fef259`. Milestone 11's release review is pushed as `aab6184`. Review the current [Milestone 12 documentation](12-documentation-and-deployment.md), publish the approved changes, and verify the public app before calling it ready.
 3. For each later milestone, record detailed scope and acceptance criteria before implementation; complete evidence and user review before committing and pushing its deliverables.
 
 ## Risks to carry forward

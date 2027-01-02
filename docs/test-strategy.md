@@ -8,7 +8,7 @@
 
 ## Fixture matrix
 
-Include small, hand-verifiable datasets for: normal numeric/categorical/date fields; empty file and empty headers; nulls; exact duplicate rows and duplicate names; constant and high-cardinality fields; mixed types; malformed dates; category spelling variants; outliers; all-null columns; one-row and zero-row tables; CSV encodings and delimiters; malformed CSV; valid and corrupt Excel files; multiple and hidden sheets; formulas without cached values; boundary and over-limit upload sizes.
+Use small, hand-verifiable fixtures for numeric, categorical, and date fields; empty files and headers; nulls; duplicate rows and names; constant and high-cardinality fields; mixed types; invalid dates; category spelling variants; outliers; and one-row or zero-row tables. Ingestion tests cover UTF-8 BOM and cp1252 CSVs, quoted commas, malformed rows, valid and corrupt workbooks, multiple and hidden sheets, uncached formulas, and upload-size boundaries.
 
 ## Key invariants
 

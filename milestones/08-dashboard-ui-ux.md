@@ -1,6 +1,6 @@
 # Milestone 08 — Dashboard UI/UX and themes
 
-**Status:** Approved and pushed. Original milestone: `0932c30`; navigation-state correction: `38353f9`.
+**Status:** Approved and pushed. Original milestone: `0932c30`; navigation-state correction: `70d315b`.
 
 ## Objective
 

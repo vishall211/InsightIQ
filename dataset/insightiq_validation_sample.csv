@@ -1,0 +1,9 @@
+order_date,region,revenue,units,note
+2026-01-05,North,100,2,first
+2026-01-10, north ,120,4,variant
+2026-02-12,South,80,2,repeat
+2026-02-12,South,80,2,repeat
+2026-02-30,South,unknown,,bad-date-and-revenue
+, ,50,0,missing-date-region
+2026-03-03,North,200,5,highest
+2026-03-10,South,?,3,unparseable

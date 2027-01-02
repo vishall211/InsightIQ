@@ -29,7 +29,7 @@ Provide reproducible exploratory analysis on the original or approved working co
 ## Acceptance criteria
 
 - [x] Numeric summary, missingness, distribution, correlation, category comparison, and date trend calculations match hand-computed fixtures.
-- [x] Empty, one-row, all-null, non-finite, missing-date, and unsuitable inputs return explicit empty/not-applicable results or actionable errors. Constant and duplicate-label correlation cases remain worth expanding.
+- [x] Empty, one-row, all-null, non-finite, missing-date, and unsuitable inputs return explicit empty/not-applicable results or actionable errors. Constant-column and duplicate-label correlation cases are covered by position-based tests.
 - [x] Analysis functions use position-based access and deterministic calculations; the tested numeric summary leaves its input unchanged.
 - [x] UI exposes original vs working data and labels the selected source for every analysis result and chart.
 - [x] Chart data matches the underlying analysis output; labels, counts, exclusions, and limitations are visible.
@@ -60,12 +60,12 @@ Provide reproducible exploratory analysis on the original or approved working co
 - Sample UI verification: `dataset/insightiq_sample.csv` (5,520,560 bytes, 33,191 × 14) loaded with no app exception and rendered four charts in the default group-comparison view. Switching to number relationships rendered the correlation heatmap without an app exception.
 - Full current sample AppTest verified EDA source/mode switching, 20-operation automated preview/apply/undo, and manual median fill for 562 `discount_rate` cells. Both workflows preserved the uploaded original and source bytes; no app exceptions occurred.
 - Styling and sample checks exposed a missingness-chart custom-data shape error; it was corrected. The prior cleaning-history Arrow warning was resolved by flattening display rows; no Arrow warning appeared in the final full-sample workflow.
-- A 5.3 MiB sample observation is not a near-10 MiB performance guarantee. The near-limit wide/long benchmark remains in Milestone 10.
+- The included 5.3 MiB sample observation is not a near-10 MiB performance guarantee. Later near-limit wide/long measurements are recorded in [Milestone 11](11-end-to-end-verification.md); those measurements are local observations, not service-level guarantees.
 - No dataset mutation occurs in analysis functions. Actual chart-source selection is tested for uploaded original and current working copy.
 
 ## Known limitations and follow-up
 
-- Performance was measured on the included 5.3 MiB sample only. A representative near-10 MiB wide and long dataset benchmark remains open for Milestone 10 release review.
+- Performance was measured on the included sample and later on near-10 MiB wide and long synthetic files; see [Milestone 11](11-end-to-end-verification.md) for the measured shape, timings, and limitations.
 - The `Other` category bucket is available for count charts; numeric mean comparisons omit that pooled tail and disclose this in the UI.
 
 ## Review outcome

@@ -316,7 +316,6 @@ def test_end_to_end_clean_ask_report_and_reset_with_ai_disabled(monkeypatch) -> 
     app.get("file_uploader")[0].upload("e2e.csv", original_bytes, "text/csv").run()
     app.button[0].click().run()
     assert not app.exception
-
     app.session_state["insightiq_navigation"] = "Clean"
     app.run()
     next(button for button in app.button if button.label == "Preview cleaning change").click().run()
@@ -360,3 +359,74 @@ def test_end_to_end_clean_ask_report_and_reset_with_ai_disabled(monkeypatch) -> 
     assert "insightiq_cleaning_history" not in app.session_state
     assert not app.get("download_button")
     assert not app.exception
+
+
+def test_validation_fixture_upload_clean_ask_report_and_reset() -> None:
+    sample_path = Path(__file__).parents[1] / "dataset" / "insightiq_validation_sample.csv"
+    original_bytes = sample_path.read_bytes()
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    app.get("file_uploader")[0].upload(sample_path.name, original_bytes, "text/csv").run()
+    next(button for button in app.button if button.label == "Load dataset").click().run()
+
+    assert not app.exception
+    assert app.session_state["insightiq_dataset"].dataframe.shape == (8, 5)
+    assert "Data quality" in [item.value for item in app.subheader]
+
+    app.session_state["insightiq_navigation"] = "Clean"
+    app.run()
+    next(item for item in app.selectbox if item.label == "Cleaning operation").select(
+        "Parse column as number"
+    ).run()
+    next(item for item in app.selectbox if item.label == "Column").select(2).run()
+    next(button for button in app.button if button.label == "Preview cleaning change").click().run()
+    preview = app.session_state["insightiq_cleaning_preview"]["preview"]
+    assert preview.operation["values_coerced_to_missing"] == 2
+    assert app.session_state["insightiq_dataset"].dataframe["revenue"].dtype == "object"
+    next(button for button in app.button if button.label == "Approve and apply").click().run()
+    assert app.session_state["insightiq_working_dataframe"]["revenue"].isna().sum() == 2
+    assert app.session_state["insightiq_dataset"].dataframe["revenue"].dtype == "object"
+
+    app.session_state["insightiq_navigation"] = "Ask"
+    app.run()
+    next(
+        item for item in app.text_input if item.label == "Ask a question about the selected data"
+    ).set_value("average revenue by region").run()
+    next(button for button in app.button if button.label == "Get answer").click().run()
+    assert not app.exception
+    assert app.session_state["insightiq_question_answer"]["answer"].valid_rows == 6
+
+    app.session_state["insightiq_navigation"] = "Overview"
+    app.run()
+    assert {item.label for item in app.get("download_button")} >= {
+        "Download Markdown report",
+        "Download JSON report",
+    }
+    next(button for button in app.button if button.label == "Clear dataset").click().run()
+    assert "insightiq_dataset" not in app.session_state
+    assert not app.get("download_button")
+    assert not app.exception
+
+
+def test_two_sessions_keep_datasets_and_reset_state_isolated() -> None:
+    app_path = Path(__file__).parents[1] / "src/insightiq/app.py"
+    first = AppTest.from_file(app_path).run()
+    second = AppTest.from_file(app_path).run()
+    first_bytes = b"group,value\nA,1\nA,2\n"
+    second_bytes = b"group,value\nB,7\nC,9\n"
+
+    first.get("file_uploader")[0].upload("first.csv", first_bytes, "text/csv").run()
+    next(button for button in first.button if button.label == "Load dataset").click().run()
+    second.get("file_uploader")[0].upload("second.csv", second_bytes, "text/csv").run()
+    next(button for button in second.button if button.label == "Load dataset").click().run()
+
+    assert first.session_state["insightiq_upload_bytes"] == first_bytes
+    assert first.session_state["insightiq_dataset"].dataframe["group"].tolist() == ["A", "A"]
+    assert second.session_state["insightiq_upload_bytes"] == second_bytes
+    assert second.session_state["insightiq_dataset"].dataframe["group"].tolist() == ["B", "C"]
+
+    next(button for button in first.button if button.label == "Clear dataset").click().run()
+    assert "insightiq_dataset" not in first.session_state
+    assert second.session_state["insightiq_upload_bytes"] == second_bytes
+    assert second.session_state["insightiq_dataset"].dataframe["group"].tolist() == ["B", "C"]
+    assert not first.exception
+    assert not second.exception

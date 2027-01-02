@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta
 
 from insightiq.ai.benchmark import (
     CASE_FILE,
@@ -6,6 +7,7 @@ from insightiq.ai.benchmark import (
     _percentile,
     _safe_rejection_rate,
     _schema_frame,
+    _utc_now_iso,
 )
 
 
@@ -44,3 +46,9 @@ def test_safe_rejection_rate_counts_invalid_as_no_plan_but_not_runtime_errors():
     ]
 
     assert _safe_rejection_rate(records) == 0.5
+
+
+def test_benchmark_utc_timestamp_uses_python_310_compatible_timezone() -> None:
+    timestamp = datetime.fromisoformat(_utc_now_iso())
+
+    assert timestamp.utcoffset() == timedelta(0)
