@@ -1,6 +1,6 @@
 # Milestone 12 — Documentation and deployment
 
-**Status:** Local documentation and validation are complete. Public Streamlit Community Cloud is selected; the app has not been deployed.
+**Status:** Local documentation and validation are approved and pushed (`247a01d`). Public Streamlit Community Cloud is selected; the app has not been deployed or checked there.
 **Prerequisite:** Milestone 11 is approved and pushed (`aab6184`).
 
 ## Goal
@@ -61,8 +61,8 @@ Ruff lint and formatting checks passed; `uv lock --check` resolved 64 packages a
 
 ## Remaining work
 
-The current changes must be reviewed and pushed before Community Cloud can build this version. Then confirm the Cloud build uses Python 3.12 and the committed lockfile, leave AI unconfigured, check the public visibility setting, and run the upload, Ask, cleaning, report, and reset workflow using a synthetic fixture. Record the live URL and results here. No app has been deployed yet; `origin/main` was last verified at `be38404`.
+The local changes are pushed in commit `247a01d`. Community Cloud still needs to build that revision with Python 3.12 and the committed lockfile. Leave AI unconfigured, check the public visibility setting, and run the upload, Ask, cleaning, report, and reset workflow using a synthetic fixture. Record the live URL and results here. No app has been deployed yet. The `git push` command confirmed that GitHub advanced `main` from `be38404` to `247a01d`; a later direct remote lookup failed because DNS could not resolve `github.com`.
 
 ## Review outcome
 
-Local documentation and tests are ready for review. Deployment readiness still depends on publishing the current changes and passing the live host checks above.
+The user reviewed and approved the local documentation and validation changes for publication. Commit `247a01d` was pushed to `origin/main`. Deployment readiness still depends on the Cloud build and live host checks above.

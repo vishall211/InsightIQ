@@ -114,7 +114,7 @@ uv.lock                  Reproducible resolved dependency versions
 
 ## Current project status
 
-Milestones 1–11 are implemented, approved, and published. The app has been tested locally on Python 3.10, 3.11, and 3.12. Public Streamlit Community Cloud is the selected host, but the app has not been deployed yet. Milestone 12 tracks the remaining publication and live checks. See the [milestone records](milestones/README.md) for details.
+Milestones 1–11 are implemented, approved, and published. Milestone 12's local documentation and validation are also published, and the app has been tested locally on Python 3.10, 3.11, and 3.12. Public Streamlit Community Cloud is the selected host, but the app has not been deployed yet; its build and live checks remain open. See the [milestone records](milestones/README.md) for details.
 
 ## License
 

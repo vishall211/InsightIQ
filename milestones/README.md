@@ -26,7 +26,7 @@ Use this folder to track each milestone from planning through review and publica
 | 09 | Deterministic insights | Approved and pushed (`22b2e27`) | [09-deterministic-insights.md](09-deterministic-insights.md) |
 | 10 | Session report and exports | Approved and pushed (`4fef259`) | [10-session-reports.md](10-session-reports.md) |
 | 11 | End-to-end verification and release review | Approved and pushed (`aab6184`) | [11-end-to-end-verification.md](11-end-to-end-verification.md) |
-| 12 | Documentation and deployment | Public Community Cloud selected; publication and live verification pending | [12-documentation-and-deployment.md](12-documentation-and-deployment.md) |
+| 12 | Documentation and deployment | Local documentation and validation pushed (`247a01d`); hosted build and live verification pending | [12-documentation-and-deployment.md](12-documentation-and-deployment.md) |
 
 ## Proposed roadmap
 

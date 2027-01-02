@@ -2,13 +2,11 @@
 
 ## Status
 
-Public Streamlit Community Cloud is the selected host. InsightIQ has been tested locally but has not been deployed. The current changes still need to be published before the Cloud build and live checks can run.
+Public Streamlit Community Cloud is the selected host. InsightIQ has been tested locally, and the reviewed Milestone 12 changes were pushed to `main` in commit `247a01d`. The app has not been deployed; the Cloud build and live checks are still pending.
 
 ## Set up the app
 
 The entrypoint is `src/insightiq/app.py`. The project declares dependencies in `pyproject.toml` and commits `uv.lock`, which Community Cloud currently supports. Use Python 3.12 for the hosted app; that is the version used in the local runtime check.
-
-Once the changes are reviewed and pushed:
 
 1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with the GitHub account that can access `vishall211/InsightIQ`.
 2. Create an app from the `main` branch and set the entrypoint to `src/insightiq/app.py`.
