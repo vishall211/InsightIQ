@@ -22,4 +22,4 @@ Verification after cleanup: `.venv/bin/pytest -q` passed (**116 passed**); Ruff 
 
 ## Review outcome
 
-The requested removal is complete and locally verified. Publication status is recorded in the milestone index after the Git push is checked.
+The requested removal is complete and verified. Commit `ba808ee` was pushed to `origin/main`; `git ls-remote origin refs/heads/main` confirmed `ba808eed457a9e8fc8b484858dd17439566a9b73`.

@@ -98,7 +98,7 @@ uv.lock                  Reproducible resolved dependency versions
 
 ## Current project status
 
-Milestones 1–11 are implemented, approved, and published. Milestone 12 adds the setup and deployment guide, a synthetic validation dataset, and checks across Python 3.10, 3.11, and 3.12. InsightIQ is now running on [Streamlit Community Cloud](https://insightsiq.streamlit.app/). The hosted upload, analysis, cleaning, report, and reset flow has been checked with synthetic data. The [deployment guide](docs/deployment.md) explains what was checked and what remains unknown about the hosting platform.
+InsightIQ is running on [Streamlit Community Cloud](https://insightsiq.streamlit.app/). The hosted upload, analysis, cleaning, report, and reset flow has been checked with synthetic data. Optional model assistance has been removed; Ask Your Data uses deterministic parsing. The full retained test suite passes with 116 tests. The [deployment guide](docs/deployment.md) explains what was checked and what remains unknown about the hosting platform.
 
 ## License
 
