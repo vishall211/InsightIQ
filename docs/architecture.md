@@ -1,6 +1,6 @@
 # InsightIQ architecture baseline
 
-Status: Milestone 1 proposal. Prefer a modular monolith for the first release. This keeps deployment simple while preserving boundaries for future extraction.
+Status: Current architecture reference. InsightIQ uses a modular monolith so the first release stays straightforward to run while preserving boundaries for future extraction.
 
 ## Components and data flow
 
@@ -85,4 +85,4 @@ The 10 MiB file cap is the initial resource boundary, not a guarantee for every 
 
 ## Deployment posture
 
-Deploy a stateless public demo with session-local state, no durable dataset store, and external AI disabled by default. Before choosing the host, verify session isolation, restart behavior, resource limits, outbound network behavior, secrets configuration, and privacy terms. Deployment target remains a release decision; Streamlit Community Cloud is the current candidate, not yet validated.
+InsightIQ is deployed as a public demo on Streamlit Community Cloud, with session-local state, no durable dataset store, and external AI disabled by default. A synthetic live check confirmed a separate app session opened without another session's dataset. Host-side memory, logs, backups, deletion timing, resource guarantees, and general network egress remain outside the checks completed so far; see the [deployment guide](deployment.md).

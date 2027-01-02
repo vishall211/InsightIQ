@@ -54,14 +54,14 @@ Verify the full upload-to-report workflow and identify release-blocking correctn
 - Accessibility/manual limits: browser accessibility snapshots exposed named controls and tab roles for upload, navigation, question input, cleaning, and report downloads. A screen-reader audit, exhaustive keyboard-only pass, and cross-browser check were not performed. No deployment host exists in this milestone, so host-side session isolation, storage, network, terms, and resource behavior remain unverified and must be assessed before making hosting claims.
 - No release-blocking correctness or privacy issue was found in the tested local scope.
 
-## Release checklist for Milestone 12
+## Release checks continued in Milestone 12
 
-- [ ] Select a host and review its privacy terms, session isolation, transient storage/logging, outbound network behavior, and actual resource limits.
-- [ ] Decide whether the live demo ships with optional local AI disabled (recommended) and verify no model context leaves the local host.
-- [ ] Complete keyboard-only and screen-reader checks on the selected browser/host and document any limitations.
-- [ ] Re-run the representative upload-to-report flow on the selected deployment and update this local benchmark with host observations.
-- [ ] Keep `.env` and any host secrets out of Git; verify environment variables only in the host's secret configuration.
+- [x] Select Streamlit Community Cloud, review its published privacy and resource information, and check that a fresh app session starts without another session's dataset. Host memory, logs, backups, deletion timing, general network egress, and resource guarantees remain unverified.
+- [x] Deploy with optional AI disabled; the live app showed no configured model.
+- [ ] Complete a screen-reader audit and broader cross-browser accessibility checks. A keyboard smoke check covered upload, loading, navigation, and Ask submission; details are in the [deployment guide](../docs/deployment.md).
+- [x] Run the synthetic upload-to-report workflow on the deployed app, including cleaning approval and undo, report downloads, and reset.
+- [x] Keep `.env` and host secrets out of Git; no hosted secrets were needed for this app.
 
 ## Review outcome
 
-User approved this review. Commit `aab6184` was pushed to `origin/main`, and `git ls-remote origin refs/heads/main` verified the same commit. Milestone 12's deployment target and AI mode require a separate decision before deployment work.
+User approved this review. Commit `aab6184` was pushed to `origin/main`, and `git ls-remote origin refs/heads/main` verified the same commit. The user later selected public Streamlit Community Cloud with AI off and approved deployment. Milestone 12 records the live checks and their limits.

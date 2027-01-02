@@ -2,18 +2,13 @@
 
 ## Status
 
-Public Streamlit Community Cloud is the selected host. InsightIQ has been tested locally, and the reviewed Milestone 12 changes were pushed to `main` in commit `247a01d`. The app has not been deployed; the Cloud build and live checks are still pending.
+InsightIQ is deployed on [Streamlit Community Cloud](https://insightsiq.streamlit.app/) from `vishall211/InsightIQ`, branch `main`, entrypoint `src/insightiq/app.py`. The app is public. It was launched with Python 3.12, no secrets, and optional AI left off. The live checks below used only the synthetic fixture in `dataset/`.
 
-## Set up the app
+## Build configuration
 
 The entrypoint is `src/insightiq/app.py`. The project declares dependencies in `pyproject.toml` and commits `uv.lock`, which Community Cloud currently supports. Use Python 3.12 for the hosted app; that is the version used in the local runtime check.
 
-1. Sign in to [Streamlit Community Cloud](https://share.streamlit.io/) with the GitHub account that can access `vishall211/InsightIQ`.
-2. Create an app from the `main` branch and set the entrypoint to `src/insightiq/app.py`.
-3. Choose Python 3.12 in Advanced settings. The deterministic app does not need secrets.
-4. Set the app to public.
-5. Review the build logs, then run the checks below with a synthetic fixture.
-6. Add the live URL and test results to this guide and the [Milestone 12 record](../milestones/12-documentation-and-deployment.md).
+The current Cloud settings use the `main` branch and `src/insightiq/app.py` entrypoint with Python 3.12. The build log shows Community Cloud syncing dependencies from the committed `uv.lock` and starting the Streamlit server. It also reports that both `uv.lock` and the Poetry project metadata are present, then selects its `uv-sync` installer. The app started successfully; this is a notice, not a failed build.
 
 ## Public access and uploaded data
 
@@ -31,13 +26,14 @@ No hosted credentials are needed. Keep local `.env` files out of Git. If a futur
 
 ## Live checks
 
-Use only the synthetic fixtures in `dataset/`:
+The deployed workflow was exercised with [`insightiq_validation_sample.csv`](../dataset/insightiq_validation_sample.csv):
 
-- Upload a fixture and check its preview, profile, quality findings, and charts.
-- Ask a supported question and confirm the answer and row counts.
-- Preview and approve one cleaning operation, then undo it.
-- Download Markdown and JSON reports.
-- Clear the dataset and confirm the data and report controls disappear.
-- Check the logs for accidental dataset values and record observed cold-start and upload behavior.
+- The app loaded 8 rows and 5 columns; the preview, profile, quality findings, and charts rendered.
+- `count rows by region` returned four groups, with 8 rows used and none excluded.
+- The numeric and monthly trend views, missing-data view, and group comparison rendered.
+- Removing exact duplicate rows previewed 8 → 7 rows. Approval applied the change; Undo restored all 8 rows.
+- Markdown and JSON session reports downloaded successfully. The JSON contained profile and frequency aggregates, including singleton category values; it did not contain the fixture's full source rows or uploaded bytes. Treat report files as data and share them carefully.
+- Clear dataset returned the first test session to the upload screen. A separate fresh browser session also opened without the fixture, while the original test session still held its data.
+- A keyboard smoke check covered upload activation with Space, dataset loading, tab navigation, and Ask submission. A screen-reader audit and broad cross-browser accessibility review were not performed.
 
-Review Streamlit's current [trust and security information](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/trust-and-security) and [privacy notice](https://streamlit.io/privacy-policy) before inviting anyone to use the app. These pages do not establish a specific retention period for uploaded datasets in a running app.
+The live page showed optional AI off because `INSIGHTIQ_AI_MODEL` is not configured. The build log recorded dependency installation from `uv.lock` and successful server startup. These checks establish the observed app behavior during this test, not a host guarantee. We did not verify process-memory lifetime, infrastructure logs, backups, deletion timing, service-level resource limits, or general network egress. Do not use this public demo for sensitive datasets. Review Streamlit's current [trust and security information](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/trust-and-security) and [privacy notice](https://streamlit.io/privacy-policy) before inviting others.

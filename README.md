@@ -114,7 +114,7 @@ uv.lock                  Reproducible resolved dependency versions
 
 ## Current project status
 
-Milestones 1–11 are implemented, approved, and published. Milestone 12's local documentation and validation are also published, and the app has been tested locally on Python 3.10, 3.11, and 3.12. Public Streamlit Community Cloud is the selected host, but the app has not been deployed yet; its build and live checks remain open. See the [milestone records](milestones/README.md) for details.
+Milestones 1–11 are implemented, approved, and published. Milestone 12 adds the setup and deployment guide, a synthetic validation dataset, and checks across Python 3.10, 3.11, and 3.12. InsightIQ is now running on [Streamlit Community Cloud](https://insightsiq.streamlit.app/). The hosted upload, analysis, cleaning, report, and reset flow has been checked with synthetic data. The [deployment guide](docs/deployment.md) explains what was checked and what remains unknown about the hosting platform.
 
 ## License
 
