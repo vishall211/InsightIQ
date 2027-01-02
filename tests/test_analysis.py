@@ -113,6 +113,17 @@ def test_correlation_threshold_and_limit_keep_strongest_pairs_in_stable_order() 
     assert all(item["paired_count"] == 40 for item in result)
 
 
+def test_correlations_preserve_small_variation_around_large_offsets():
+    x = np.arange(40, dtype=float)
+    frame = pd.DataFrame({"a": 1e12 + x, "b": 1e13 - 3 * x})
+    frame.loc[3, "a"] = np.nan
+    frame.loc[8, "b"] = np.inf
+    for options in [{}, {"min_pairs": 30, "min_abs_correlation": 0.7, "limit": 2}]:
+        result = numeric_correlations(frame, [0, 1], **options)
+        assert result[0]["paired_count"] == 38
+        assert result[0]["pearson_r"] == pytest.approx(-1)
+
+
 def test_limited_correlations_work_across_column_blocks() -> None:
     values = np.arange(90, dtype=float)
     frame = pd.DataFrame({f"measure_{position}": values * (position + 1) for position in range(70)})

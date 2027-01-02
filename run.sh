@@ -3,13 +3,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+uv_command=uv
+if ! command -v uv >/dev/null 2>&1 && [[ -x .tools/uv ]]; then
+  uv_command=.tools/uv
+fi
+
 run_tool() {
   local tool="$1"
   shift
   if [[ -x ".venv/bin/$tool" ]]; then
     ".venv/bin/$tool" "$@"
-  elif command -v uv >/dev/null 2>&1; then
-    uv run "$tool" "$@"
+  elif command -v "$uv_command" >/dev/null 2>&1; then
+    "$uv_command" run --locked --extra dev "$tool" "$@"
   else
     printf 'No project environment found. Install uv, then choose environment setup.\n' >&2
     return 1
@@ -32,11 +37,11 @@ MENU
   case "$choice" in
     1) run_tool streamlit run src/insightiq/app.py ;;
     2) run_tool pytest ;;
-    3) run_tool ruff check src tests dataset/generate_sample.py ;;
-    4) run_tool ruff format --check src tests dataset/generate_sample.py ;;
+    3) run_tool ruff check . ;;
+    4) run_tool ruff format --check . ;;
     5)
-      if command -v uv >/dev/null 2>&1; then
-        uv sync --locked --extra dev
+      if command -v "$uv_command" >/dev/null 2>&1; then
+        "$uv_command" sync --locked --extra dev
       else
         printf 'Install uv first: https://docs.astral.sh/uv/getting-started/installation/\n' >&2
         exit 1

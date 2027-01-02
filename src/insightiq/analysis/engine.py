@@ -7,6 +7,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from insightiq.dates import parse_dates
+
 
 class AnalysisError(ValueError):
     """Raised when an analysis request is unsuitable for the selected data."""
@@ -114,6 +116,15 @@ def numeric_correlations(
         return []
     matrix = np.column_stack(arrays)
     valid = np.isfinite(matrix)
+    # Subtract a midpoint before scaling so large offsets do not erase variation.
+    # Halving each bound first also accommodates opposite float extremes.
+    if len(matrix):
+        low = np.min(matrix, axis=0, where=valid, initial=np.inf)
+        high = np.max(matrix, axis=0, where=valid, initial=-np.inf)
+        observed = np.isfinite(low)
+        midpoint = np.zeros(len(columns))
+        midpoint[observed] = low[observed] / 2 + high[observed] / 2
+        matrix -= midpoint
     frame_positions = np.fromiter((item[0] for item in columns), dtype="int64")
     scales = (
         np.max(np.where(valid, np.abs(matrix), 0.0), axis=0)
@@ -327,7 +338,7 @@ def monthly_trend(
 ) -> dict[str, Any]:
     """Aggregate valid dates by UTC calendar month as row count or numeric mean."""
     source_dates = _series(frame, date_position)
-    dates = pd.to_datetime(source_dates, errors="coerce", format="mixed", utc=True)
+    dates = parse_dates(source_dates)
     numeric: pd.Series | None = None
     if numeric_position is not None:
         raw_numeric = _series(frame, numeric_position)
@@ -339,7 +350,8 @@ def monthly_trend(
     valid = dates.notna()
     if numeric is not None:
         valid &= numeric.notna()
-    months = dates[valid].dt.tz_convert(None).dt.to_period("M").dt.to_timestamp()
+    # A valid date can belong to a month whose first day is outside Timestamp bounds.
+    months = dates[valid].dt.tz_convert(None).dt.to_period("M")
     if numeric is None:
         grouped = months.value_counts().sort_index()
     else:
@@ -355,7 +367,6 @@ def monthly_trend(
         "valid_date_count": int(dates.notna().sum()),
         "excluded_count": int(len(frame) - valid.sum()),
         "records": [
-            {"month": pd.Timestamp(key).isoformat(), "value": float(value)}
-            for key, value in grouped.items()
+            {"month": f"{key}-01T00:00:00", "value": float(value)} for key, value in grouped.items()
         ],
     }

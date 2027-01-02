@@ -33,12 +33,14 @@ def test_parse_numeric_and_date_report_coercions() -> None:
     numeric = pd.DataFrame({"value": ["1", "invalid", "3"]})
     numeric_preview = preview_operation(numeric, "parse_numeric", column_position=0)
     assert numeric_preview.operation["values_coerced_to_missing"] == 1
+    assert numeric_preview.changed_cells == 3
     assert numeric_preview.dataframe["value"].isna().sum() == 1
     assert numeric["value"].iloc[1] == "invalid"
 
     dates = pd.DataFrame({"event": ["2025-01-01", "bad"]})
     date_preview = preview_operation(dates, "parse_datetime", column_position=0)
     assert date_preview.operation["values_coerced_to_missing"] == 1
+    assert date_preview.changed_cells == 2
     assert date_preview.dataframe["event"].isna().sum() == 1
 
 
@@ -55,6 +57,16 @@ def test_category_mapping_is_explicit_and_missing_values_remain() -> None:
     assert pd.isna(preview.dataframe["region"].iloc[2])
     assert preview.changed_cells == 1
     assert original["region"].iloc[0] == "north"
+
+
+def test_category_mapping_preserves_unrelated_excel_types_and_csv_quoting():
+    frame = pd.DataFrame({"region": ["East", 42, None, "west"]})
+    preview = preview_operation(
+        frame, "map_category", column_position=0, source_value="East", target_value="East, HQ"
+    )
+    assert preview.dataframe.iloc[1, 0] == 42
+    assert preview.changed_cells == 1
+    assert cleaned_csv_bytes(preview.dataframe) == b'region\n"East, HQ"\n42\n""\nwest\n'
 
 
 def test_invalid_cleaning_choices_raise_actionable_errors() -> None:

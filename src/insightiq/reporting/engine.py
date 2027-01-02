@@ -87,6 +87,8 @@ def build_session_report(
             },
             "quality": {
                 "score": quality.get("score"),
+                "score_components": quality.get("score_components", {}),
+                "score_weights": quality.get("score_weights", {}),
                 "score_note": quality.get("score_note", ""),
                 "findings": quality.get("findings", []),
             },
@@ -96,7 +98,9 @@ def build_session_report(
             "selected_analysis": {
                 "name": "Dataset profile and missingness",
                 "source_version": source_version,
-                "column_profiles": profile_dataframe(frame),
+                "column_profiles": quality["profiles"]
+                if "profiles" in quality
+                else profile_dataframe(frame),
                 "missingness": missingness_summary(frame),
                 "ask_your_data_answer": answer,
             },
@@ -171,17 +175,36 @@ def report_markdown(report: Mapping[str, Any]) -> str:
         + _md(data["quality"]["score"] if data["quality"]["score"] is not None else "N/A"),
         f"- **Interpretation:** {_md(data['quality']['score_note'])}",
     ]
+    components = data["quality"].get("score_components", {})
+    weights = data["quality"].get("score_weights", {})
+    if components:
+        lines.extend(["", "| Component | Score | Effective weight |", "|---|---:|---:|"])
+        for key, value in components.items():
+            weight = f"{weights[key]:.1%}" if key in weights else "N/A"
+            score = f"{value:.1f}" if value is not None else "N/A"
+            lines.append(f"| {_md(key.replace('_', ' ').title())} | {score} | {weight} |")
     findings = data["quality"]["findings"]
     if findings:
         lines.extend(
-            ["", "| Issue | Column | Affected | Severity | Method |", "|---|---|---:|---|---|"]
+            [
+                "",
+                "| Issue | Column | Affected | Total rows | Severity | Method |",
+                "|---|---|---:|---:|---|---|",
+            ]
         )
         for finding in findings:
             lines.append(
                 "| "
                 + " | ".join(
                     _md(finding.get(key, ""))
-                    for key in ("issue", "column", "affected_rows", "severity", "method")
+                    for key in (
+                        "issue",
+                        "column",
+                        "affected_rows",
+                        "denominator_rows",
+                        "severity",
+                        "method",
+                    )
                 )
                 + " |"
             )

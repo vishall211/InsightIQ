@@ -5,6 +5,7 @@ __pycache__/
 .python/
 .uv-cache/
 .env
+.streamlit/secrets.toml
 .pytest_cache/
 .ruff_cache/
 .coverage

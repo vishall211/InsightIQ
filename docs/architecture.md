@@ -23,6 +23,7 @@ Streamlit UI
 ```text
 src/insightiq/
   app.py                 # Streamlit entry point and session workflow
+  dates.py               # shared UTC conversion for date objects and text
   ingestion/             # upload validation and CSV/Excel readers
   profiling/             # deterministic column profiles
   quality/               # quality checks and score
@@ -61,7 +62,9 @@ The Ask Your Data path recognizes documented deterministic patterns and creates 
 
 The Milestone 9 insight engine is a pure function over one selected dataset version. It emits a typed finding contract with a stable rule and finding ID, source version and revision, positional column references, aggregated evidence, method, threshold, and limitations. Findings are cached only in Streamlit session state by upload generation, source version, working revision, and rule version. The engine does not mutate the source dataframe or call an AI model. Its five rule families reuse the existing Pearson, UTC monthly trend, Tukey, profile, and high-cardinality definitions where applicable.
 
-The Milestone 10 reporting engine builds a row-free structured report from one selected version and deterministic profile, missingness, quality, and insight outputs. A matching saved deterministic Ask Your Data result may be included as aggregate output. Markdown and JSON bytes are created on demand for download; InsightIQ does not persist generated report files. Cleaning history is included only for the current working version. PDF remains deferred until there is a demonstrated content or distribution need that justifies another dependency.
+The reporting engine builds a report for the selected data version as the dashboard renders. Markdown and JSON download bytes are prepared in memory. Reports include the quality score, component weights, findings, analysis and insights. A saved answer is included only for the matching version and revision. Cleaning history applies only to the working copy. Reports omit full source rows but can include filenames, questions, category labels and cleaning values. PDF remains deferred.
+
+The UI converts mixed object columns to text on a separate display copy before rendering data grids. This avoids Streamlit conversion diagnostics that can print cell contents. The original and working frames retain their analytical types.
 
 The hosting platform may maintain infrastructure logs or temporary process memory outside application control. Verify platform behavior and disclose this accurately; do not describe this model as guaranteed secure deletion.
 

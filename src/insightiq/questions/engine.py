@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from insightiq.analysis.engine import numeric_correlations
+from insightiq.dates import parse_dates
 
 Aggregation = Literal["count", "mean", "median", "sum", "min", "max"]
 Operation = Literal["group_aggregate", "top_categories", "monthly_trend", "correlation"]
@@ -338,6 +339,21 @@ def validate_plan(plan: QueryPlan, frame: pd.DataFrame) -> QueryPlan:
     return plan
 
 
+def _measure(series: pd.Series, aggregation: Aggregation) -> pd.Series:
+    # Python integers preserve exact sums beyond the fixed-width pandas range.
+    if aggregation == "sum" and pd.api.types.is_integer_dtype(series.dtype):
+        return series.astype(object)
+    return series
+
+
+def _result_number(value: Any) -> int | float:
+    if isinstance(value, (int, np.integer)):
+        return int(value)
+    if not np.isfinite(value):
+        raise QuestionError("The result exceeds the numeric range. Try smaller units.")
+    return float(value)
+
+
 def _group_result(frame: pd.DataFrame, plan: QueryPlan) -> tuple[list[dict[str, Any]], int, int]:
     group = frame.iloc[:, plan.group_position]
     included = group.notna()
@@ -353,7 +369,7 @@ def _group_result(frame: pd.DataFrame, plan: QueryPlan) -> tuple[list[dict[str, 
     if metric is None:
         grouped = work.groupby("group", dropna=False, sort=False).size()
     else:
-        work["value"] = metric[included].to_numpy()
+        work["value"] = _measure(metric[included], plan.aggregation).to_numpy()
         grouped = work.groupby("group", dropna=False, sort=False)["value"]
         if plan.aggregation == "mean":
             grouped = grouped.mean()
@@ -377,7 +393,7 @@ def _group_result(frame: pd.DataFrame, plan: QueryPlan) -> tuple[list[dict[str, 
         [
             {
                 "group": key,
-                "value": int(value) if plan.aggregation == "count" else float(value),
+                "value": _result_number(value),
             }
             for key, value in grouped.items()
         ],
@@ -400,9 +416,9 @@ def execute_question(frame: pd.DataFrame, plan: QueryPlan, source_version: str) 
             else f"{plan.aggregation} of {frame.columns[plan.value_position]} by {group_name}"
         )
         summary = (
-            f"Showing {len(rows)} groups by {method.lower()}. "
-            f"{valid:,} rows were used; {excluded:,} rows were excluded. "
-            "At most 20 groups are shown."
+            f"Showing {len(rows)} groups for {group_name}. "
+            f"Rows used: {valid:,}. Rows excluded: {excluded:,}. "
+            f"Group limit: {plan.limit if plan.operation == 'top_categories' else 20}."
         )
         return QueryAnswer(
             summary=summary,
@@ -412,24 +428,25 @@ def execute_question(frame: pd.DataFrame, plan: QueryPlan, source_version: str) 
             valid_rows=valid,
             excluded_rows=excluded,
             limitations=(
-                "Blank group labels and invalid/missing numeric measures are excluded."
-                if plan.value_position is not None
-                else "Blank group labels are excluded from row counts."
+                "Missing labels are excluded. Spaces and capitalization are preserved, "
+                "so a label containing only spaces counts as a separate group."
+                + (
+                    " Missing or invalid numeric measures are also excluded."
+                    if plan.value_position is not None
+                    else ""
+                )
             ),
             chart_kind="bar",
         )
     if plan.operation == "monthly_trend":
         date_name = str(frame.columns[plan.date_position])
-        dates = pd.to_datetime(
-            frame.iloc[:, plan.date_position], errors="coerce", format="mixed", utc=True
-        )
+        dates = parse_dates(frame.iloc[:, plan.date_position])
         if plan.value_position is None:
             valid = int(dates.notna().sum())
             rows = (
                 dates[dates.notna()]
                 .dt.tz_convert(None)
                 .dt.to_period("M")
-                .dt.to_timestamp()
                 .value_counts()
                 .sort_index()
             )
@@ -442,8 +459,8 @@ def execute_question(frame: pd.DataFrame, plan: QueryPlan, source_version: str) 
             numeric = pd.to_numeric(frame.iloc[:, plan.value_position], errors="coerce")
             usable = dates.notna() & numeric.notna() & np.isfinite(numeric)
             valid = int(usable.sum())
-            months = dates[usable].dt.tz_convert(None).dt.to_period("M").dt.to_timestamp()
-            values = numeric[usable].groupby(months)
+            months = dates[usable].dt.tz_convert(None).dt.to_period("M")
+            values = _measure(numeric[usable], plan.aggregation).groupby(months)
             if plan.aggregation == "mean":
                 values = values.mean()
             elif plan.aggregation == "median":
@@ -459,7 +476,7 @@ def execute_question(frame: pd.DataFrame, plan: QueryPlan, source_version: str) 
             result_rows = [
                 {
                     "month": key.strftime("%Y-%m"),
-                    "value": int(value) if plan.aggregation == "count" else float(value),
+                    "value": _result_number(value),
                 }
                 for key, value in values.sort_index().items()
             ]

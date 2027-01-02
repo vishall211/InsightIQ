@@ -2,6 +2,7 @@ import json
 
 import pandas as pd
 
+from insightiq.ingestion.loader import load_dataset
 from insightiq.insights.engine import generate_insights
 from insightiq.quality.engine import investigate_quality
 from insightiq.reporting.engine import (
@@ -44,6 +45,11 @@ def test_report_exports_aggregate_values_for_selected_version_without_rows_or_by
     assert decoded["overview"]["source_version"] == "Current version"
     assert decoded["overview"]["working_revision"] == 2
     assert decoded["overview"]["rows"] == 3
+    quality = investigate_quality(frame)
+    assert decoded["quality"]["score_components"] == quality["score_components"]
+    assert decoded["quality"]["score_weights"] == quality["score_weights"]
+    assert "| Completeness | 83.3 |" in report_markdown(report)
+    assert "| Missing values | amount | 1 | 3 | medium |" in report_markdown(report)
     assert decoded["selected_analysis"]["missingness"][0]["missing_count"] == 1
     assert decoded["cleaning_history"][0]["operation"]["action"] == "fill_missing"
     assert decoded["insights"]
@@ -86,3 +92,28 @@ def test_report_with_empty_analysis_sections_is_valid():
     assert report["insights"] == []
     assert "No columns are available" in report_markdown(report)
     assert "No findings met the documented rules" in report_markdown(report)
+
+
+def test_clean_and_dirty_csv_reports_preserve_input_and_missing_counts():
+    header = b"region,amount,day,units\n"
+    clean = b"East,20,2024-02-29,2\nWest,30,2024-03-01,3\n"
+    dirty = clean * 2 + (
+        b" EAST ,oops,2024-02-30,\neast,-5000000,unknown,0\n"
+        b',,,\n"West, Coast","1,234",01/02/03,99\n'
+    )
+    for rows, count, missing in [(clean, 2, 0), (dirty, 8, 5)]:
+        frame = load_dataset("sales.csv", header + rows).dataframe
+        original = frame.copy(deep=True)
+        report = _report(frame, source="Uploaded original")
+        decoded = json.loads(report_json_bytes(report))
+        quality = investigate_quality(frame)
+        cached = generate_insights(
+            frame, profile=quality["profiles"], source_version="Uploaded original"
+        )
+        assert cached == generate_insights(frame, source_version="Uploaded original")
+        assert json.loads(json.dumps([item.as_dict() for item in cached])) == decoded["insights"]
+        assert decoded["overview"]["rows"] == count
+        fields = decoded["selected_analysis"]["missingness"]
+        assert sum(field["missing_count"] for field in fields) == missing
+        assert report_markdown_bytes(report)
+        pd.testing.assert_frame_equal(frame, original)

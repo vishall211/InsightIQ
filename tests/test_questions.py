@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pandas as pd
 import pytest
-import streamlit
 from streamlit.testing.v1 import AppTest
 
+from insightiq.analysis.engine import monthly_trend
 from insightiq.questions.engine import (
     QueryPlan,
     QuestionError,
@@ -12,6 +12,30 @@ from insightiq.questions.engine import (
     parse_question,
     validate_plan,
 )
+
+
+@pytest.mark.parametrize("prefix", ["", "monthly "])
+def test_exact_integer_totals_and_unrepresentable_float_totals(prefix):
+    frame = pd.DataFrame({"day": ["2025-01-01"] * 5, "value": [4 * 10**18 + 1] * 5})
+    plan = parse_question(f"{prefix}sum value by day", frame)
+    answer = execute_question(frame, plan, "Current version")
+    assert answer.result_rows[0]["value"] == 20_000_000_000_000_000_005
+    frame["value"] = 1e308
+    with pytest.raises(QuestionError, match="numeric range"):
+        execute_question(frame, plan, "Current version")
+
+
+def test_explore_and_ask_group_earliest_month_without_timestamp_overflow():
+    frame = pd.DataFrame(
+        {"day": ["1677-09-30", "1677-10-01T00:30:00+01:00", "bad"], "amount": [2, 6, 9]}
+    )
+    for metric, query, expected in [(None, "rows", 2), (1, "average amount", 4)]:
+        trend = monthly_trend(frame, 0, metric)
+        assert trend["records"] == [{"month": "1677-09-01T00:00:00", "value": expected}]
+        plan = parse_question(f"monthly {query} by day", frame)
+        answer = execute_question(frame, plan, "Current version")
+        assert answer.result_rows == [{"month": "1677-09", "value": expected}]
+        assert answer.excluded_rows == 1
 
 
 @pytest.fixture
@@ -208,11 +232,7 @@ def test_ui_answers_and_rejects_without_changing_data():
     ).set_value("average revenue by region").run()
     next(button for button in app.button if button.label == "Get answer").click().run()
     assert not app.exception
-    # Streamlit 1.65's AppTest does not preserve manually assigned tab state
-    # through a button rerun. The browser workflow is covered by manual smoke
-    # evidence; newer AppTest versions retain and assert the selected tab here.
-    if tuple(map(int, streamlit.__version__.split(".")[:2])) >= (1, 68):
-        assert app.session_state["insightiq_navigation"] == "Ask"
+    assert app.session_state["insightiq_navigation"] == "Ask"
     assert app.session_state["insightiq_question_answer"]["answer"].result_rows == [
         {"group": "East", "value": 20.0},
         {"group": "West", "value": 20.0},

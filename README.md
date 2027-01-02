@@ -17,7 +17,7 @@ From the project folder, install the dependencies and start InsightIQ:
 
 ```bash
 uv sync --locked --extra dev
-uv run streamlit run src/insightiq/app.py
+uv run --locked --extra dev streamlit run src/insightiq/app.py
 ```
 
 Open the local address printed by Streamlit, usually `http://localhost:8501`. `uv` creates a virtual environment in `.venv/` and installs the versions recorded in `uv.lock`.
@@ -26,10 +26,13 @@ You can also run `./run.sh`, then choose **Set up or update environment** and **
 
 ### Common commands
 
+After setup, run `bash scripts/check.sh` for lint, formatting and the full test suite.
+To run checks individually, use the commands below.
+
 ```bash
-uv run pytest
-uv run ruff check src tests dataset/generate_sample.py
-uv run ruff format --check src tests dataset/generate_sample.py
+uv run --locked --extra dev pytest
+uv run --locked --extra dev ruff check .
+uv run --locked --extra dev ruff format --check .
 uv lock --check
 ```
 
@@ -43,6 +46,10 @@ uv lock --check
 - Read rule-based insights and download aggregate Markdown or JSON reports.
 
 Two synthetic CSV fixtures are included for manual exploration and verification. See [`dataset/README.md`](dataset/README.md) for their contents and intended use.
+
+Monthly trends use UTC and show only months with observations. A missing date in a row and a month with no recorded activity mean different things. InsightIQ accepts date text and Excel dates. Convert raw serial numbers or Unix timestamps to dates before upload so the app doesn't have to guess their units.
+
+Ask preserves exact totals for integer columns. When a result is too large for a browser chart to display precisely, read the table instead. Decimal columns use floating-point arithmetic. In the correlation view, a blank cell means there are too few paired observations or too little variation to calculate a coefficient.
 
 ## Dependencies
 
@@ -61,6 +68,8 @@ The `dev` extra adds Pytest and Ruff. Hatchling builds the package. `uv` manages
 
 ## How data is handled
 
+Use synthetic data for the public demo. Files you upload there travel to the Streamlit host. Run InsightIQ locally for private work. Before sharing a report, check the filename, question text, cleaning values and category labels. Even a category that appears only once can be visible in the exported summaries.
+
 InsightIQ keeps the uploaded data, working copy, question results, cleaning history, insights, and report content in the active Streamlit session. It does not write uploads or generated reports to an application database or upload folder. Clearing the dataset removes the app's session data. The 10 MiB limit is checked before parsing. A hosting provider may handle data in memory or logs under its own policies; InsightIQ cannot guarantee host-side deletion.
 
 ## Project structure
@@ -68,6 +77,7 @@ InsightIQ keeps the uploaded data, working copy, question results, cleaning hist
 ```text
 src/insightiq/
   app.py                 Streamlit UI and session workflow
+  dates.py               Calendar date parsing shared across features
   ingestion/             Upload validation and CSV/Excel readers
   profiling/             Column profiles and summary metrics
   quality/               Defined quality checks and score
@@ -78,6 +88,8 @@ src/insightiq/
   reporting/             Structured report building and Markdown/JSON exports
   ui/                    Shared chart styling
 tests/                   Unit and Streamlit workflow tests
+scripts/                 Local checks and performance measurements
+.github/workflows/       Automated checks for pushes and pull requests
 dataset/                 Sample data and its generator
 docs/                    Requirements, architecture, risks, test strategy, evidence
 milestones/              Scope, review status, and evidence for each milestone
@@ -98,7 +110,7 @@ uv.lock                  Reproducible resolved dependency versions
 
 ## Current project status
 
-InsightIQ is running on [Streamlit Community Cloud](https://insightsiq.streamlit.app/). The hosted upload, analysis, cleaning, report, and reset flow has been checked with synthetic data. Optional model assistance has been removed; Ask Your Data uses deterministic parsing. The full retained test suite passes with 116 tests. The [deployment guide](docs/deployment.md) explains what was checked and what remains unknown about the hosting platform.
+Try the [public demo](https://insightsiq.streamlit.app/) with a synthetic sample. The [submission review](docs/evidence/submission-review.md) separates local test results from checks on the public version. The [deployment guide](docs/deployment.md) explains what was checked and what remains unknown about the hosting platform.
 
 ## License
 

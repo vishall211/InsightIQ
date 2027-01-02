@@ -7,6 +7,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from insightiq.dates import parse_dates
+
 
 def _safe_value(value: Any) -> Any:
     if pd.isna(value):
@@ -28,9 +30,9 @@ def _date_candidate(series: pd.Series) -> pd.Series | None:
     non_null = series.dropna()
     if non_null.empty:
         return None
-    parsed = pd.to_datetime(non_null, errors="coerce", format="mixed", utc=True)
+    parsed = parse_dates(series)
     if parsed.notna().sum() / len(non_null) >= 0.50:
-        return pd.to_datetime(series, errors="coerce", format="mixed", utc=True)
+        return parsed
     return None
 
 
@@ -55,9 +57,9 @@ def profile_dataframe(frame: pd.DataFrame) -> list[dict[str, Any]]:
         }
         if pd.api.types.is_bool_dtype(series.dtype):
             base["kind"] = "categorical"
-            counts = non_null.value_counts(dropna=True).head(10)
+            counts = non_null.value_counts(dropna=True)
             base["top_values"] = [
-                {"value": _safe_value(k), "count": int(v)} for k, v in counts.items()
+                {"value": _safe_value(k), "count": int(v)} for k, v in counts.head(10).items()
             ]
         elif pd.api.types.is_numeric_dtype(series.dtype):
             numeric = pd.to_numeric(series, errors="coerce")
@@ -87,16 +89,15 @@ def profile_dataframe(frame: pd.DataFrame) -> list[dict[str, Any]]:
                         "latest": _safe_value(valid_dates.max()),
                     }
                 )
-            counts = non_null.value_counts(dropna=True).head(10)
+            counts = non_null.value_counts(dropna=True)
             base["top_values"] = [
-                {"value": _safe_value(k), "count": int(v)} for k, v in counts.items()
+                {"value": _safe_value(k), "count": int(v)} for k, v in counts.head(10).items()
             ]
             threshold = max(1, int(np.ceil(len(non_null) * 0.01)))
             base["rare_values"] = [
                 {"value": _safe_value(k), "count": int(v)}
-                for k, v in non_null.value_counts(dropna=True).items()
-                if v <= threshold
-            ][:20]
+                for k, v in counts[counts <= threshold].head(20).items()
+            ]
         profiles.append(base)
     return profiles
 

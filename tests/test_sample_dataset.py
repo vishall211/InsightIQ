@@ -57,6 +57,8 @@ def test_validation_sample_exercises_edge_cases_and_hand_checkable_questions() -
         frame, parse_question("count rows by region", frame), "Current version"
     )
     assert counts.valid_rows == 8
+    assert "only spaces" in counts.limitations
+    assert "4 groups for region" in counts.summary
     assert counts.excluded_rows == 0
     assert counts.result_rows == [
         {"group": "South", "value": 4},

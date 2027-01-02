@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from insightiq.dates import parse_dates
 from insightiq.profiling.engine import column_series, profile_dataframe
 
 SCORE_WEIGHTS = {
@@ -139,7 +140,7 @@ def investigate_quality(
         if series.dtype == object or pd.api.types.is_string_dtype(series.dtype):
             if len(non_null):
                 numeric = pd.to_numeric(non_null, errors="coerce")
-                date = pd.to_datetime(non_null, errors="coerce", format="mixed", utc=True)
+                date = parse_dates(non_null)
                 numeric_rate = float(numeric.notna().mean())
                 date_rate = float(date.notna().mean())
                 non_finite = int((numeric.notna() & ~np.isfinite(numeric)).sum())

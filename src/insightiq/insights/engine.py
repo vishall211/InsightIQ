@@ -115,6 +115,7 @@ def _date_positions(frame: pd.DataFrame, profile: list[dict[str, Any]]) -> list[
 def generate_insights(
     frame: pd.DataFrame,
     *,
+    profile: list[dict[str, Any]] | None = None,
     source_version: str = "Current version",
     source_revision: int = 0,
 ) -> list[Finding]:
@@ -130,7 +131,8 @@ def generate_insights(
 
     findings: list[Finding] = []
     row_count = len(frame)
-    profile = profile_dataframe(frame)
+    if profile is None:
+        profile = profile_dataframe(frame)
     source = source_version
 
     # Missingness uses total rows as its denominator, matching analysis.engine.

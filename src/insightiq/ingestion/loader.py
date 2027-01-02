@@ -6,6 +6,7 @@ import csv
 import warnings
 from dataclasses import dataclass
 from io import BytesIO, StringIO
+from itertools import chain
 
 import pandas as pd
 from openpyxl import load_workbook
@@ -72,7 +73,12 @@ def _csv_headers(content: bytes) -> list[str]:
         text = content.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = content.decode("cp1252")
-    return next(csv.reader(StringIO(text)), [])
+    # Match read_csv's blank-line handling without discarding quoted empty fields.
+    lines = StringIO(text, newline="")
+    for line in lines:
+        if line.strip(" \t\r\n"):
+            return next(csv.reader(chain((line,), lines)))
+    return []
 
 
 def _duplicate_headers(headers: list[str]) -> tuple[str, ...]:

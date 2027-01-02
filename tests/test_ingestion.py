@@ -111,6 +111,14 @@ def test_duplicate_source_csv_headers_are_preserved_as_metadata() -> None:
     assert loaded.source_duplicate_columns == ("value",)
 
 
+@pytest.mark.parametrize("newline", [b"\r", b"\n", b"\r\n"])
+def test_csv_header_after_blank_lines(newline: bytes) -> None:
+    content = newline.join([b"", b"  ", b'"city,name","city,name"', b"Delhi,Pune"])
+    loaded = load_dataset("cities.csv", content)
+    assert loaded.source_duplicate_columns == ("city,name",)
+    assert loaded.dataframe.iloc[0].tolist() == ["Delhi", "Pune"]
+
+
 def test_visible_worksheets_excludes_hidden_and_loads_selected_sheet() -> None:
     content = workbook_bytes()
     assert visible_worksheets(content) == ["Visible"]

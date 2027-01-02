@@ -1,5 +1,13 @@
 # InsightIQ test strategy
 
+## Repeat the release checks
+
+Run `uv sync --locked --extra dev`, `uv pip check`, then `bash scripts/check.sh` from the repository root. For a focused run, append a test path or a pytest expression such as `-k cleaning`. The script always checks formatting and lint across the repository first.
+
+[GitHub Actions](../.github/workflows/checks.yml) runs those commands on pushes, pull requests and manual dispatches. The matrix covers the minimum supported Python version (3.10) and the deployment version (3.12). Check both jobs for the exact commit before recording a CI result. Update the pinned actions against the [uv integration guide](https://docs.astral.sh/uv/guides/integration/github/) when maintaining the workflow.
+
+The workflow uses synthetic fixtures. Browser checks and memory measurements are separate. Record their environment and results in the [submission review](evidence/submission-review.md).
+
 ## Test layers
 
 - Unit tests: ingestion validation, type inference helpers, profile metrics, quality rules and score components, cleaning operations, analysis functions, query-plan validation, insight rules, report content.

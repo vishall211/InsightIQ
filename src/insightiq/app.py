@@ -57,6 +57,11 @@ QUESTIONS_KEY = "insightiq_question_answer"
 QUESTION_TEXT_KEY = "insightiq_question_text"
 
 
+def _show_ask() -> None:
+    """Keep the submitted question and its result visible across the rerun."""
+    st.session_state["insightiq_navigation"] = "Ask"
+
+
 def clear_dataset() -> None:
     """Remove application-owned dataset state from this Streamlit session."""
     st.session_state.pop(DATA_KEY, None)
@@ -84,28 +89,43 @@ def _select_chart_palette(theme: str, system_theme: str | None) -> dict[str, str
     return PALETTE
 
 
+def _display_frame(frame: pd.DataFrame) -> pd.DataFrame:
+    """Prevent Streamlit conversion diagnostics from printing mixed cell values."""
+    display = frame.copy(deep=False)
+    for position, dtype in enumerate(frame.dtypes):
+        if pd.api.types.is_object_dtype(dtype):
+            series = frame.iloc[:, position]
+            if pd.api.types.infer_dtype(series, skipna=True) not in {"string", "empty"}:
+                display.isetitem(position, series.astype("string"))
+    return display
+
+
 def _show_dataframe(data: object, **kwargs: object) -> object:
     """Render a data grid with explicit colors matching the selected app theme."""
     theme = st.session_state.get("insightiq_theme", "System")
     palette = _select_chart_palette(theme, st.context.theme.type)
     frame = data if isinstance(data, pd.DataFrame) else pd.DataFrame(data)
-    styled = frame.style.set_properties(
-        **{
-            "background-color": palette["surface"],
-            "color": palette["text"],
-            "border-color": palette["grid"],
-        }
-    ).set_table_styles(
-        [
-            {
-                "selector": "th",
-                "props": [
-                    ("background-color", palette["surface"]),
-                    ("color", palette["text"]),
-                    ("border-color", palette["grid"]),
-                ],
+    styled = (
+        _display_frame(frame)
+        .style.set_properties(
+            **{
+                "background-color": palette["surface"],
+                "color": palette["text"],
+                "border-color": palette["grid"],
             }
-        ]
+        )
+        .set_table_styles(
+            [
+                {
+                    "selector": "th",
+                    "props": [
+                        ("background-color", palette["surface"]),
+                        ("color", palette["text"]),
+                        ("border-color", palette["grid"]),
+                    ],
+                }
+            ]
+        )
     )
     return st.dataframe(styled, **kwargs)
 
@@ -343,9 +363,13 @@ def main() -> None:
             cache = st.session_state.setdefault(DERIVED_CACHE_KEY, {})
             working_cache_key = (generation, "working", revision)
             if working_cache_key not in cache:
+                # Undo creates a new revision. Old working summaries cannot be reused.
+                cache = {key: item for key, item in cache.items() if key[1] == "original"}
+                st.session_state[DERIVED_CACHE_KEY] = cache
+                working_quality = investigate_quality(frame, loaded.source_duplicate_columns)
                 cache[working_cache_key] = {
-                    "profile": profile_dataframe(frame),
-                    "quality": investigate_quality(frame, loaded.source_duplicate_columns),
+                    "profile": working_quality["profiles"],
+                    "quality": working_quality,
                 }
             working_derived = cache[working_cache_key]
             profile = working_derived["profile"]
@@ -402,6 +426,7 @@ def main() -> None:
             if insight_cache_key not in cache:
                 cache[insight_cache_key] = generate_insights(
                     insight_frame,
+                    profile=cache.get(insight_cache_key[:3], {}).get("profile"),
                     source_version=insight_source,
                     source_revision=insight_revision,
                 )
@@ -450,8 +475,8 @@ def main() -> None:
 
             st.subheader("Session report")
             st.caption(
-                "Build an aggregate report for either data version. Report files are generated "
-                "on demand and are not stored by InsightIQ."
+                "Review reports before sharing. They can include the filename, question text, "
+                "cleaning choices and individual category labels, even when a label occurs once."
             )
             report_source = st.radio(
                 "Report version",
@@ -463,14 +488,12 @@ def main() -> None:
             report_frame = frame if report_version == "working" else loaded.dataframe
             report_revision = revision if report_version == "working" else 0
             report_cache_key = (generation, report_version, report_revision)
-            if report_cache_key not in cache:
+            if "quality" not in cache.get(report_cache_key, {}):
+                report_quality = investigate_quality(report_frame, loaded.source_duplicate_columns)
                 cache[report_cache_key] = {
-                    "profile": profile_dataframe(report_frame),
+                    "quality": report_quality,
+                    "profile": report_quality["profiles"],
                 }
-            if "quality" not in cache[report_cache_key]:
-                cache[report_cache_key]["quality"] = investigate_quality(
-                    report_frame, loaded.source_duplicate_columns
-                )
             report_quality = cache[report_cache_key]["quality"]
             report_insight_key = (
                 generation,
@@ -481,6 +504,7 @@ def main() -> None:
             if report_insight_key not in cache:
                 cache[report_insight_key] = generate_insights(
                     report_frame,
+                    profile=report_quality["profiles"],
                     source_version=report_source,
                     source_revision=report_revision,
                 )
@@ -816,16 +840,21 @@ def main() -> None:
                         elif len(selected_numeric) >= 2:
                             pairs = numeric_correlations(analysis_frame, selected_numeric)
                             st.caption(
-                                f"{source_note} Strong colors mean the two columns tend to move "
-                                "together; opposite colors mean they often move in different "
-                                "directions. "
-                                "This does not show that one causes the other."
+                                f"{source_note} Positive values indicate movement together. "
+                                "Negative values indicate movement in opposite directions. "
+                                "Blank cells indicate insufficient paired values or variation. "
+                                "Correlation does not establish cause."
                             )
                             labels = [
                                 f"{position}: {analysis_frame.columns[position]}"
                                 for position in selected_numeric
                             ]
-                            matrix = pd.DataFrame(np.eye(len(labels)), index=labels, columns=labels)
+                            matrix = pd.DataFrame(np.nan, index=labels, columns=labels)
+                            for position, label in zip(selected_numeric, labels, strict=True):
+                                column = analysis_frame.iloc[:, position]
+                                finite = column[np.isfinite(column)]
+                                if len(finite) >= 3 and finite.nunique() > 1:
+                                    matrix.loc[label, label] = 1.0
                             for pair in pairs:
                                 left_label = f"{pair['left_position']}: {pair['left_column']}"
                                 right_label = f"{pair['right_position']}: {pair['right_column']}"
@@ -842,7 +871,7 @@ def main() -> None:
                                 labels={"x": "Column", "y": "Column", "color": "Pattern"},
                             )
                             correlation_figure.update_layout(
-                                coloraxis_colorbar={"title": "Move together ← → opposite"}
+                                coloraxis_colorbar={"title": "Pearson r"}
                             )
                             st.plotly_chart(
                                 style_chart(correlation_figure),
@@ -850,7 +879,13 @@ def main() -> None:
                                 config={"displayModeBar": "hover"},
                             )
                             exact_pairs = [item for item in pairs if item["pearson_r"] is not None]
-                            if exact_pairs:
+                            if not exact_pairs:
+                                st.info(
+                                    "No pair has three usable rows with variation in both columns."
+                                )
+                            elif all(item["pearson_r"] == 0 for item in exact_pairs):
+                                st.info("The calculated pairs show no linear correlation.")
+                            else:
                                 strongest = max(
                                     exact_pairs, key=lambda item: abs(item["pearson_r"])
                                 )
@@ -963,7 +998,9 @@ def main() -> None:
                 key=QUESTION_TEXT_KEY,
                 placeholder="For example: average revenue by region",
             )
-            if question_row[1].button("Get answer", key="insightiq_ask_question", type="primary"):
+            if question_row[1].button(
+                "Get answer", key="insightiq_ask_question", type="primary", on_click=_show_ask
+            ):
                 try:
                     plan = parse_question(question, analysis_frame)
                     answer = execute_question(analysis_frame, plan, source_choice)
@@ -996,8 +1033,18 @@ def main() -> None:
                     st.caption(answer.limitations)
                     if answer.result_rows:
                         result_frame = pd.DataFrame(answer.result_rows)
+                        large_integer = any(
+                            isinstance(row.get("value"), int) and abs(row["value"]) >= 2**53
+                            for row in answer.result_rows
+                        )
+                        if large_integer:
+                            result_frame["value"] = [
+                                str(row["value"]) for row in answer.result_rows
+                            ]
                         _show_dataframe(result_frame, width="stretch", hide_index=True)
-                        if answer.chart_kind == "bar" and len(result_frame.columns) >= 2:
+                        if large_integer:
+                            st.caption("Chart omitted to preserve exact integer values.")
+                        elif answer.chart_kind == "bar" and len(result_frame.columns) >= 2:
                             result_figure = px.bar(
                                 result_frame,
                                 x=result_frame.columns[0],
@@ -1070,12 +1117,20 @@ def main() -> None:
                     st.session_state[AUTO_PREVIEW_KEY] = {
                         "base_revision": st.session_state.get(REVISION_KEY, 0),
                         "preview": automatic_preview,
+                        "steps": selected_steps,
                     }
                 except CleaningError as exc:
                     st.session_state.pop(AUTO_PREVIEW_KEY, None)
                     st.error(str(exc))
 
             automatic_pending = st.session_state.get(AUTO_PREVIEW_KEY)
+            if automatic_pending and (
+                automatic_pending["steps"] != selected_steps
+                or automatic_pending["base_revision"] != st.session_state[REVISION_KEY]
+            ):
+                st.session_state.pop(AUTO_PREVIEW_KEY)
+                automatic_pending = None
+                st.info("The selection or data changed. Preview the recommendations again.")
             if automatic_pending is not None:
                 automatic_preview = automatic_pending["preview"]
                 st.write("Proposed operations", automatic_preview.operations)
@@ -1184,6 +1239,7 @@ def main() -> None:
                     source_value = st.text_input("Source category (exact value)")
                 target_value = st.text_input("Replace with")
 
+            selection = (action, column_position, strategy, value, source_value, target_value)
             if st.button("Preview cleaning change"):
                 try:
                     preview = preview_operation(
@@ -1198,6 +1254,7 @@ def main() -> None:
                     st.session_state[PREVIEW_KEY] = {
                         "base_revision": st.session_state.get(REVISION_KEY, 0),
                         "preview": preview,
+                        "selection": selection,
                     }
                     st.session_state.pop(AUTO_PREVIEW_KEY, None)
                 except CleaningError as exc:
@@ -1206,6 +1263,10 @@ def main() -> None:
                     st.error(str(exc))
 
             pending = st.session_state.get(PREVIEW_KEY)
+            if pending and pending["selection"] != selection:
+                st.session_state.pop(PREVIEW_KEY)
+                pending = None
+                st.info("The operation changed. Preview it again before applying.")
             if pending is not None:
                 preview: CleaningPreview = pending["preview"]
                 st.write("Proposed operation", preview.operation)

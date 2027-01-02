@@ -97,6 +97,7 @@ def test_fill_missing_is_approved_on_working_copy_only() -> None:
     assert pd.isna(original.iloc[1, 0])
     revised_key = (generation, "working", 1, INSIGHT_RULE_VERSION)
     assert app.session_state[REVISION_KEY] == 1
+    assert initial_key not in app.session_state[DERIVED_CACHE_KEY]
     assert revised_key in app.session_state[DERIVED_CACHE_KEY]
     assert not any(
         item.kind == "missingness" for item in app.session_state[DERIVED_CACHE_KEY][revised_key]
@@ -142,6 +143,34 @@ def test_automated_plan_preview_discard_apply_and_undo_preserve_original() -> No
     assert app.session_state["insightiq_dataset"].dataframe.equals(original)
 
 
+def test_changing_cleaning_choices_invalidates_pending_approvals():
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    content = b"region,amount\nEast,1\nEast,1\nWest,\nWest,3\n"
+    app.get("file_uploader")[0].upload("sales.csv", content, "text/csv").run()
+
+    def click(label):
+        next(button for button in app.button if button.label == label).click().run()
+        assert not app.exception
+
+    click("Load dataset")
+    click("Preview cleaning change")
+    assert "Approve and apply" in [b.label for b in app.button]
+    next(w for w in app.selectbox if w.label == "Cleaning operation").select(
+        "Fill missing values"
+    ).run()
+    assert "Approve and apply" not in [b.label for b in app.button]
+    click("Preview selected recommendations")
+    assert "Apply all selected recommendations" in [b.label for b in app.button]
+    next(w for w in app.checkbox if "Remove exact duplicate rows" in w.label).uncheck().run()
+    assert not app.exception
+    assert "Apply all selected recommendations" not in [b.label for b in app.button]
+    assert not app.session_state["insightiq_cleaning_history"]
+    pd.testing.assert_frame_equal(
+        app.session_state["insightiq_working_dataframe"],
+        app.session_state["insightiq_dataset"].dataframe,
+    )
+
+
 def test_eda_ui_renders_charts_and_allows_original_source_selection() -> None:
     app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
     content = (
@@ -174,6 +203,25 @@ def test_eda_ui_renders_charts_and_allows_original_source_selection() -> None:
     app.run()
     assert not app.exception
     assert app.session_state["insightiq_analysis_version"] == "Uploaded original"
+
+
+def test_constant_columns_and_large_integer_results_do_not_mislead():
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py").run()
+    content = b"region,amount,units\n" + b"East,4000000000000000001,2\n" * 5
+    app.get("file_uploader")[0].upload("large.csv", content, "text/csv").run()
+    app.button[0].click().run()
+    next(w for w in app.selectbox if w.label == "What would you like to compare?").select(
+        "See how numbers move together"
+    ).run()
+    assert not app.exception
+    assert any("No pair has three usable rows" in item.value for item in app.info)
+    next(w for w in app.text_input if w.label.startswith("Ask a question")).set_value(
+        "sum amount by region"
+    ).run()
+    next(b for b in app.button if b.label == "Get answer").click().run()
+    assert not app.exception
+    assert any("Chart omitted" in item.value for item in app.caption)
+    assert any("20000000000000000005" in grid.value.to_string() for grid in app.dataframe)
 
 
 def test_theme_choices_and_dashboard_sections_are_available() -> None:
@@ -422,3 +470,103 @@ def test_two_sessions_keep_datasets_and_reset_state_isolated() -> None:
     assert second.session_state["insightiq_dataset"].dataframe["group"].tolist() == ["B", "C"]
     assert not first.exception
     assert not second.exception
+
+
+def test_display_conversion_keeps_source_types_and_nulls():
+    from insightiq.app import _display_frame
+
+    frame = pd.DataFrame({"mixed": [12, "sample", None], "number": [1, 2, 3]})
+    before = frame.copy(deep=True)
+    display = _display_frame(frame)
+    assert display["mixed"].iloc[:2].tolist() == ["12", "sample"]
+    assert pd.isna(display["mixed"].iloc[2])
+    assert display["number"].dtype == frame["number"].dtype
+    pd.testing.assert_frame_equal(frame, before)
+
+
+def test_excel_dirty_sheet_to_report_then_replace_and_clear(monkeypatch, capfd, caplog):
+    import json
+    from io import BytesIO
+
+    from openpyxl import Workbook
+
+    from insightiq.reporting import engine
+
+    workbook = Workbook()
+    workbook.active.title = "Clean"
+    workbook.active.append(["city", "total"])
+    workbook.active.append(["Delhi", 1])
+    sheet = workbook.create_sheet("Sales")
+    sheet.append(["region", "revenue", "date", "quantity", "label", "label"])
+    for row in [
+        ["East", 10, "2024-02-29", 1, "A", "a"],
+        ["East", 10, "2024-02-29", 1, "A", "a"],
+        ["East", 30, "2024-02-30", "synthetic-mixed-cell-782", " A ", None],
+        ["West", 20, "2024-03-01", -5, "B", "b"],
+        [None, 999999, "unknown", None, "b", "B"],
+        ["West", None, "2024-03-02", 0, None, None],
+    ]:
+        sheet.append(row)
+    workbook.create_sheet("Hidden").sheet_state = "hidden"
+    stream = BytesIO()
+    workbook.save(stream)
+    original = stream.getvalue()
+    reports = []
+    serialize = engine.report_json_bytes
+
+    def capture(report):
+        payload = serialize(report)
+        reports.append(json.loads(payload))
+        return payload
+
+    monkeypatch.setattr(engine, "report_json_bytes", capture)
+    app = AppTest.from_file(Path(__file__).parents[1] / "src/insightiq/app.py", default_timeout=10)
+    app.run()
+
+    def click(label):
+        next(button for button in app.button if button.label == label).click().run()
+        assert not app.exception
+
+    def worksheet():
+        return next(widget for widget in app.selectbox if widget.label == "Worksheet")
+
+    app.get("file_uploader")[0].upload(
+        "demo.xlsx", original, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    ).run()
+    assert worksheet().options == ["Clean", "Sales"]
+    worksheet().select("Sales").run()
+    click("Load dataset")
+    assert reports[-1]["overview"]["worksheet"] == "Sales"
+    captured = capfd.readouterr()
+    assert "synthetic-mixed-cell-782" not in captured.out + captured.err + caplog.text
+    assert reports[-1]["overview"]["rows"] == 6
+    assert app.session_state["insightiq_dataset"].source_duplicate_columns == ("label",)
+    app.session_state["insightiq_navigation"] = "Clean"
+    app.run()
+    click("Preview cleaning change")
+    click("Approve and apply")
+    assert app.session_state["insightiq_upload_bytes"] == original
+    assert len(app.session_state["insightiq_dataset"].dataframe) == 6
+    app.session_state["insightiq_navigation"] = "Ask"
+    app.run()
+    next(w for w in app.text_input if w.label.startswith("Ask a question")).set_value(
+        "average revenue by region"
+    ).run()
+    click("Get answer")
+    assert app.session_state["insightiq_navigation"] == "Ask"
+    app.session_state["insightiq_navigation"] = "Overview"
+    app.run()
+    report = reports[-1]
+    assert report["overview"]["rows"] == 5
+    assert len(report["cleaning_history"]) == 1
+    answer = report["selected_analysis"]["ask_your_data_answer"]
+    assert (answer["valid_rows"], answer["excluded_rows"]) == (3, 2)
+    assert answer["result_rows"] == [{"group": "East", "value": 20}, {"group": "West", "value": 20}]
+    worksheet().select("Clean").run()
+    click("Load dataset")
+    assert reports[-1]["overview"]["rows"] == 1
+    assert reports[-1]["selected_analysis"]["ask_your_data_answer"] is None
+    assert reports[-1]["cleaning_history"] == []
+    click("Clear dataset")
+    assert not app.get("download_button")
+    assert "insightiq_upload_bytes" not in app.session_state

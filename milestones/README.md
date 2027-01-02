@@ -1,5 +1,7 @@
 # Milestone records
 
+The [submission review](../docs/evidence/submission-review.md) tracks the current checks separately from the original milestone results.
+
 Use this folder to track each milestone from planning through review and publication. Keep one record per milestone, link to supporting material in `docs/`, and update the record as decisions and evidence change.
 
 ## Workflow

@@ -8,6 +8,8 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from insightiq.dates import parse_dates
+
 
 class CleaningError(ValueError):
     """Raised when a proposed cleaning operation cannot be prepared."""
@@ -161,12 +163,13 @@ def preview_operation(
             updated = pd.to_numeric(series, errors="coerce")
             label = "parse numeric"
         else:
-            updated = pd.to_datetime(series, errors="coerce", format="mixed", utc=True)
+            updated = parse_dates(series)
             label = "parse datetime"
         if series.notna().sum() and updated.notna().sum() == 0:
             raise CleaningError("No non-missing values could be parsed; no change was prepared.")
+        # Count conversions even when the displayed text stays the same.
         changed_cells = int(
-            (series.astype("string") != updated.astype("string")).fillna(False).sum()
+            (series.notna() & (updated.isna() | series.ne(updated).fillna(False))).sum()
         )
         result.isetitem(column_position, updated)
         operation.update({"action": label, "column": str(frame.columns[column_position])})
@@ -186,8 +189,9 @@ def preview_operation(
             raise CleaningError("The selected source category no longer exists.")
         if source_value == target_value:
             raise CleaningError("Choose a replacement value different from the source category.")
-        updated = text_series.replace({source_value: target_value})
-        changed_cells = int((text_series != updated.astype("string")).fillna(False).sum())
+        matches = text_series.eq(source_value).fillna(False)
+        updated = series.astype(object).mask(matches, target_value)
+        changed_cells = int(matches.sum())
         result.isetitem(column_position, updated)
         operation.update(
             {
